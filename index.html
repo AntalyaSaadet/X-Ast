@@ -104,6 +104,7 @@ h2 small{font-weight:400;font-size:17px;color:var(--soluk);margin-left:6px}
 .notlar h3{font-size:18px;margin:16px 0 4px;color:#8c2350}.notlar ul{padding-left:1.2em}.notlar .not{margin-top:2px}
 .soru-b h2,.soru-o{white-space:pre-line}
 .ds-k{margin:14px 0}
+.ayet{margin:0;padding:14px 18px;border-radius:16px;background:#fff8df;font-size:20px}.ayet p{margin:0}.ayet footer{margin:6px 0 0;padding:0;text-align:left;font-size:16px;color:var(--soluk)}.gun-soz{margin:12px 0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="papatya" viewBox="0 0 40 40"><g fill="#fff" stroke="#b7a9ad" stroke-width="1"><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(0 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(45 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(90 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(135 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(180 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(225 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(270 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(315 20 20)"/></g><circle cx="20" cy="20" r="6.5" fill="#ffc933" stroke="#c78d00"/></symbol></svg>
 <main id="app"></main><script>
@@ -1394,17 +1395,23 @@ function konuSec() {
   const hep = MUFREDAT.filter(id => !veri.gecti[id] && acikMi(id)), on = hep.filter(id => ONCELIK.includes(id)), l = on.length ? on : hep, son = veri.gecmis.findLast(t => l.includes(t.konu) && (!on.length || bolumu(t.konu).id === 'problem'));
   return son ? son.konu : l[0] || null;
 }
+/* Aynı gün "bir ders daha" denince sıra başka bir alana geçer: en uzun süredir çalışılmayan alan gelir. Günün ilk dersi yine öncelikli konudandır. */
+const ALANLAR = ['problem', 'carpma', 'kesir', 'ing', 'olcme', 'sayi'];
+const dersAlani = d => d.konu ? bolumu(d.konu).id : d.yeni.length || d.ing ? 'ing' : null;
+const alanKonusu = a => { if (a === 'ing') return ingKonu()?.id || null; const l = MUFREDAT.filter(id => bolumu(id).id === a && !veri.gecti[id] && acikMi(id)), son = veri.gecmis.findLast(t => l.includes(t.konu)); return son ? son.konu : l[0] || null; };
+const siradakiAlan = () => { const son = a => veri.ogr.dersler.findLastIndex(d => dersAlani(d) === a); return ALANLAR.filter(alanKonusu).sort((a, b) => son(a) - son(b))[0] || null; };
 const ingKonu = () => INGTUM.find(k => acikMi(k.id) && !veri.gecti[k.id]) || null;
 
 function dersPlani() {
   becKur();
-  const konu = konuSec(), t = konu && sonTest(konu), takildi = t && !veri.gecti[konu], zb = takildi && zorBeceri(t), plan = [];
+  const ek = bugunBitti(), alan = ek ? siradakiAlan() : null, konu = alan === 'ing' ? null : alan ? alanKonusu(alan) : konuSec(), t = konu && sonTest(konu), takildi = t && !veri.gecti[konu], zb = takildi && zorBeceri(t), plan = [];
   const isn = isinmaSorulari(konu ? 3 : 6, konu).length; if (isn) plan.push({ t: 'isinma', n: konu ? 3 : 6 });
   if (konu) {
     plan.push({ t: 'konu', id: konu, hatirla: !!(takildi && veri.okudu[konu]) });
     plan.push(zb ? { t: 'antrenman', id: konu, bec: zb.bec } : { t: 'birlikte', id: konu });
     plan.push({ t: 'test', id: konu });
-  } else { const yakin = new Set(veri.antrenman.slice(-3).map(a => a.konu + '|' + a.bec)), z = beceriler(false).sort((a, b) => yakin.has(a.konu + '|' + a.bec) - yakin.has(b.konu + '|' + b.bec) || a.d / a.n - b.d / b.n)[0]; if (z) plan.push({ t: 'antrenman', id: z.konu, bec: z.bec }); }
+  } else if (alan !== 'ing') { const yakin = new Set(veri.antrenman.slice(-3).map(a => a.konu + '|' + a.bec)), z = beceriler(false).sort((a, b) => yakin.has(a.konu + '|' + a.bec) - yakin.has(b.konu + '|' + b.bec) || a.d / a.n - b.d / b.n)[0]; if (z) plan.push({ t: 'antrenman', id: z.konu, bec: z.bec }); }
+  if (alan && alan !== 'ing') return [...plan, { t: 'kapanis' }];
   const ik = ingKonu(), yeni = ik ? ik.k.map(w => w.en).filter(e => !veri.ing.kel[e]).slice(0, 3) : [];
   if (yeni.length) plan.push({ t: 'ingkart', id: ik.id, kel: yeni }, { t: 'ingsoru', kel: yeni });
   else if (ik) plan.push({ t: 'ingtest', id: ik.id });
@@ -1494,7 +1501,7 @@ function selamSoz() {
   if (on?.test) s.push(on.test.gecti ? `Geçen derste “${konuBul(on.konu).ad}” gülünü açtırmıştık. Kanatlarım hâlâ sevinçten titriyor!` : `Geçen derste “${konuBul(on.konu).ad}” üzerinde ne güzel çalışmıştık. Bugün o tomurcuğa biraz daha su vereceğiz.`);
   if (p[0].t === 'isinma') s.push('Önce bildiklerimizle kanatlarımızı ısıtacağız.');
   if (k) s.push(k.hatirla ? `“${konuBul(k.id).ad}” konusuna bu kez başka bir yoldan bakacağız.` : `${p[0].t === 'isinma' ? 'Sonra sana' : 'Sana'} “${konuBul(k.id).ad}” konusunu anlatacağım.`);
-  if (p.some(x => x.t.startsWith('ing'))) s.push('En sonda İngilizce oynayacağız.');
+  if (p.some(x => x.t.startsWith('ing'))) s.push(k ? 'En sonda İngilizce oynayacağız.' : 'Bu derste İngilizce oynayacağız.');
   return [...s, 'Takılırsan hiç dert etme, ben yanındayım!'];
 }
 function kapanisSoz() {
@@ -1511,7 +1518,7 @@ Object.assign(EKRAN, {
 function gunKart() {
   const d = surenDers(), bit = bugunBitti();
   if (d && d.b >= 0 && d.plan[d.b].t !== 'kapanis') return `<p>Dersimiz yarım kaldı. Tam kaldığımız yerden uçalım mı?</p><button class="ana iri" data-is="gunDers">Derse devam et</button>`;
-  if (bit) return `<p>Bugünkü dersimiz bitti, papatyalar sulandı! Yarın seni bekliyorum.</p><button class="ikincil" data-is="gunDers">Bir ders daha yapalım</button>`;
+  if (bit) return `<p>Bugünkü dersimiz bitti, papatyalar sulandı! İstersen sırada başka bir konu var: ${planSoz(d ? d.plan : dersPlani()).filter(x => x !== 'kısa bir ısınma').join(', ')}.</p><button class="ikincil" data-is="gunDers">Bir ders daha yapalım</button>`;
   const s = planSoz(d ? d.plan : dersPlani());
   return `<p>Bugün: ${s.join(', ')}. Yaklaşık 15 dakika.</p><button class="ana iri" data-is="gunDers">Bugünkü dersimize başla</button>`;
 }
@@ -1527,7 +1534,7 @@ function notYaz(n) {
 function ogretmenNotu() {
   const l = veri.ogr.dersler.slice().reverse(); if (!l.length) return '<section class="kart"><h2>Öğretmen notu</h2><p>İlk “Bugünkü dersimiz” bitince burada ne çalıştığımızı, nerede takıldığını ve evde ne yapabileceğinizi bulacaksınız.</p></section>';
   const b = n => `${tarih(n.zaman)}, ${sureYaz(n.sure)}${n.bitti ? '' : ', yarım kaldı'}`, hafta = l.filter(n => n.bitti && gunNo(n.zaman) > bugun() - 7).length;
-  return `<section class="kart notlar"><h2>Öğretmen notu</h2><p class="not">${b(l[0])}. Son 7 günde ${hafta} ders tamamlandı.</p>${notYaz(l[0])}${l.length > 1 ? `<h3>Önceki dersler</h3>${l.slice(1, 15).map(n => `<details><summary>${n.konu ? konuBul(n.konu).ad : 'Tekrar dersi'}<small>${b(n)}</small></summary>${notYaz(n)}</details>`).join('')}` : ''}</section>`;
+  return `<section class="kart notlar"><h2>Öğretmen notu</h2><p class="not">${b(l[0])}. Son 7 günde ${hafta} ders tamamlandı.</p>${notYaz(l[0])}${l.length > 1 ? `<h3>Önceki dersler</h3>${l.slice(1, 15).map(n => `<details><summary>${n.konu ? konuBul(n.konu).ad : dersAlani(n) === 'ing' ? 'İngilizce dersi' : 'Tekrar dersi'}<small>${b(n)}</small></summary>${notYaz(n)}</details>`).join('')}` : ''}</section>`;
 }
 function sesBilgi() {
   return `<section class="kart"><h2>Sesli anlatım</h2>${trSes ? `<p>Benek dersi “${esc(trSes.name)}” sesiyle okuyor.${trSes.localService === false ? ' Bu ses tarayıcının çevrim içi sesidir: okunan ders metni sesi üreten şirkete gider. Çocuğunuzun adı, sesi ve sonuçları gitmez.' : ' Bu ses cihazın kendi sesidir, internete bir şey gitmez.'}</p><button class="ikincil kucuk" data-is="sesDene">Sesi dene</button>` : '<p>Bu cihazda Türkçe okuma sesi bulunamadı. Dersler yazılı ve resimli olarak yine çalışır, İngilizce sesler de duyulur.</p><p><b>Windows:</b> Ayarlar, Zaman ve dil, Konuşma, Ses ekle, Türkçe. Sonra tarayıcıyı kapatıp açın.</p><p><b>Android:</b> Ayarlar’da “Metin okuma” diye arayın, Türkçe ses verisini yükleyin.</p><p><b>iPad ve iPhone:</b> Ayarlar’da “Seslendirilen İçerik” diye arayın, Sesler bölümünden Türkçeyi seçin.</p>'}</section>`;
@@ -1566,62 +1573,85 @@ Object.assign(IS, {
 /* ---------- Benek'le düşünme saati ----------
    Çocuklar için felsefe (P4C) yönteminden esinlenen, haftada bir gelen bölüm: hikâye, ilk düşünce, karşı soru, başka bir bakış, çocuğun kendi sorusu.
    Doğru cevap ve puan yoktur, hiçbir gülü açmaz ya da kapatmaz. veri.dusun: { id, zaman, sec, son } listesi; söylenen soru kaydedilmez.
-   sec: [cevap, ona sorulan karşı soru]; y: hikâyenin değişen hâli; a: akşam sorulacak soru; e: ebeveyne ipucu */
+   sec: [cevap, ona sorulan karşı soru]; y: hikâyenin değişen hâli; a: akşam sorulacak soru; e: ebeveyne ipucu
+   m: [ayet meali, yeri, üzerine düşünme sorusu, dua]. Mealler Diyanet'in kuran.diyanet.gov.tr sitesindeki Diyanet Vakfı mealinden birebir alınır, kısaltma "..." ile gösterilir. Yeri yazılmayan dualar bu uygulama için yazıldı. */
 const DUSUN = [
   { id: 'iyilik', ad: 'Gizli iyilik', k: 'iyilik', h: 'Benek yolda devrilmiş bir saksı gördü. Onu kaldırdı, toprağını düzeltti. Etrafta kimse yoktu. Karınca sonradan duydu ve şaşırdı: “Kimse görmediyse neden yaptın ki?”',
     s: 'Kimsenin görmediği bir iyilik de iyilik midir?', sec: [['Evet, yine iyiliktir', 'Peki Benek bunu kimseye anlatmasa içi neden sevinir?'], ['Birisi görürse daha güzel olur', 'Yalnızca görülsün diye yapılan iyilik de aynı mıdır?'], ['Emin değilim', 'Sen birine gizlice yardım etsen içinden ne geçerdi?']],
-    y: 'Benek birden hatırladı: Saksıyı sabah uçarken kendisi devirmişti! Şimdi kaldırması iyilik mi, yoksa yapması gereken bir iş mi?', a: 'Bugün kimsenin fark etmediği bir iyilik gördün mü?', e: 'Önce siz fark edilmeyen bir iyiliği anlatın. “İyi biri” demek ne demek, birlikte örnek arayın.' },
+    y: 'Benek birden hatırladı: Saksıyı sabah uçarken kendisi devirmişti! Şimdi kaldırması iyilik mi, yoksa yapması gereken bir iş mi?', a: 'Bugün kimsenin fark etmediği bir iyilik gördün mü?', e: 'Önce siz fark edilmeyen bir iyiliği anlatın. “İyi biri” demek ne demek, birlikte örnek arayın.',
+    m: ['Kim zerre miktarı hayır yapmışsa onu görür.', 'Zilzâl suresi, 7. ayet', 'Zerre, gözle zor görülen minicik bir şeydir. Sence minicik bir iyilik neden bu kadar önemli?', 'Allah’ım, küçük büyük her iyiliği sevinçle yapmamı nasip et.'] },
+  { id: 'kanat', ad: 'İki kanat', k: 'iki kanat', h: 'Benek bir sabah yalnızca sağ kanadını çırptı. Olduğu yerde döndü durdu! Sonra yalnızca solunu denedi, yine döndü. Karınca güldü: “İkisini birden çırpsana!” Benek ikisini çırptı ve gökyüzüne yükseldi.',
+    s: 'Bir kanadımız çalışmak ve öğrenmek olsa, öbür kanadımız ne olurdu?', sec: [['Dua etmek ve inanmak', 'Yalnızca dua edip hiç çalışmasak ne olurdu?'], ['İyilik yapmak', 'İyilik yapmak seni nasıl yükseltir?'], ['Sevmek ve sevilmek', 'Sevgi olmadan çok şey bilmek yeter mi?']],
+    y: 'Bir gün Benek’in bir kanadı yoruldu. Arkadaşı onun yanında yavaşça uçtu. Birbirimize de kanat olabilir miyiz?', a: 'Bu hafta iki kanadımızı da güçlendirmek için ne yapalım?', e: 'Haftaya biri öğrenmekle, biri iyilik ya da duayla ilgili iki küçük hedef seçin. Hedefleri o belirlesin.',
+    m: ['Ey Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver.', 'Bakara suresi, 201. ayetten', 'Dünya bu hayatımız, ahiret sonsuz hayatımız. İkisinde de iyilik istemek neden güzel?', 'Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver. (Bakara suresi, 201. ayetten)'] },
   { id: 'hata', ad: 'Eğri dikilen çiçek', k: 'hata yapmak', h: 'Benek çiçekleri dümdüz dikmek istedi. Biri eğri oldu. Benek, “Mahvettim!” diye üzüldü. Ertesi sabah eğri çiçeğin altında minik bir salyangoz gölgede uyuyordu.',
     s: 'Hiç hata yapmasak daha iyi olur muydu?', sec: [['Evet, daha iyi olurdu', 'Yeni bir şeyi ilk denemede kusursuz yapmak mümkün mü?'], ['Hayır, hatalar da işe yarar', 'Bir hata ne zaman işe yarar?'], ['Hatasına göre değişir', 'Hangi hata bize bir şey öğretir?']],
-    y: 'Ya Benek yanlış yapmaktan korkup hiç çiçek dikmeseydi, bahçe nasıl olurdu?', a: 'Hata yapıp da bir şey öğrendiğin bir gün oldu mu?', e: 'Bugün yaptığınız küçük bir hatayı gülerek anlatın. Matematikte takıldığında bu hikâyeyi hatırlatabilirsiniz.' },
+    y: 'Ya Benek yanlış yapmaktan korkup hiç çiçek dikmeseydi, bahçe nasıl olurdu?', a: 'Hata yapıp da bir şey öğrendiğin bir gün oldu mu?', e: 'Bugün yaptığınız küçük bir hatayı gülerek anlatın. Matematikte takıldığında bu hikâyeyi hatırlatabilirsiniz.',
+    m: ['Gerçekten, zorlukla beraber bir kolaylık daha vardır.', 'İnşirâh suresi, 6. ayet', 'Zor gelen bir şeyin içinde nasıl bir kolaylık saklı olabilir?', 'Rabbim, yüreğime genişlik ver. İşimi bana kolaylaştır. (Tâhâ suresi, 25 ve 26. ayetler)'] },
   { id: 'paylas', ad: 'Son kurabiye', k: 'paylaşmak', h: 'Tabakta tek kurabiye kaldı. Benek onu çok istiyordu. Karınca da istiyordu ama sesini çıkarmadı. Benek kurabiyeyi ikiye böldü. Kendi parçası küçülmüştü, ama ikisi birlikte güldü.',
     s: 'Paylaşınca bir şey azalır mı, çoğalır mı?', sec: [['Azalır, çünkü bölünür', 'Kurabiye azaldı. Peki azalmayan bir şey oldu mu?'], ['Çoğalır', 'Çoğalan ne? Elinle tutabilir misin?'], ['İkisi birden olur', 'Hangi şeyler paylaşınca azalır, hangileri çoğalır?']],
-    y: 'Ya Benek paylaşmak istemeseydi ama annesi “Paylaşacaksın!” deseydi? O da paylaşmak sayılır mıydı?', a: 'Paylaşınca hiç azalmayan üç şey bulalım.', e: 'Oyuncağını paylaşmak istemediği bir anı suçlamadan konuşun: “O zaman ne hissetmiştin?”' },
+    y: 'Ya Benek paylaşmak istemeseydi ama annesi “Paylaşacaksın!” deseydi? O da paylaşmak sayılır mıydı?', a: 'Paylaşınca hiç azalmayan üç şey bulalım.', e: 'Oyuncağını paylaşmak istemediği bir anı suçlamadan konuşun: “O zaman ne hissetmiştin?”',
+    m: ['Sevdiğiniz şeylerden (Allah yolunda) harcamadıkça «iyi»ye eremezsiniz.', 'Âl-i İmrân suresi, 92. ayet', 'Sevmediğimiz bir şeyi vermekle sevdiğimiz bir şeyi paylaşmak arasında ne fark var?', 'Allah’ım, bana verdiğin güzellikleri paylaşan bir kalp ver.'] },
   { id: 'sukur', ad: 'Yağmurlu piknik', k: 'şükür', h: 'Benek günlerdir pikniği bekliyordu. Tam sofrayı kurdular, yağmur başladı! Benek somurttu. Yanındaki papatya ise yapraklarını açtı: “Oh, ne çok susamıştım. Teşekkürler!” dedi.',
     s: 'Aynı yağmur hem üzücü hem güzel olabilir mi?', sec: [['Evet, olabilir', 'Yağmur aynı yağmur. Peki değişen ne?'], ['Hayır, piknik bozuldu', 'Papatyanın yerinde olsan ne derdin?'], ['Sonradan güzelleşebilir', 'Benek o gün teşekkür edecek bir şey bulabilir mi?']],
-    y: 'Benek eve dönünce sıcak çorbasını içti. “Çorba her gün var, buna da teşekkür edilir mi?” diye düşündü. Sen ne dersin?', a: 'Her gün yanımızda olduğu için unuttuğumuz güzel şey ne?', e: 'Akşam herkes teşekkür ettiği küçük bir şeyi söylesin. Üzüldüğü şeyi de dinleyin; şükretmek üzülmeyi yasaklamak değildir.' },
+    y: 'Benek eve dönünce sıcak çorbasını içti. “Çorba her gün var, buna da teşekkür edilir mi?” diye düşündü. Sen ne dersin?', a: 'Her gün yanımızda olduğu için unuttuğumuz güzel şey ne?', e: 'Akşam herkes teşekkür ettiği küçük bir şeyi söylesin. Üzüldüğü şeyi de dinleyin; şükretmek üzülmeyi yasaklamak değildir.',
+    m: ['Allah’ın nimetini saymaya kalksanız, onu sayamazsınız.', 'Nahl suresi, 18. ayet', 'Bugün saymaya başlasan ilk hangi nimetleri sayardın?', 'Allah’ım, ailem, evim ve bahçedeki çiçekler için sana teşekkür ederim.'] },
   { id: 'farkli', ad: 'İki ressam', k: 'farklı düşünmek', h: 'Benek ile Kelebek aynı bulutu çizdi. Benek’in bulutu bir gemiydi, Kelebek’inki bir ayı. Kelebek, “Yanlış çizmişsin, o bir ayı!” dedi. Benek buluta bir daha baktı.',
     s: 'İki kişi farklı düşünürse ikisi de haklı olabilir mi?', sec: [['Evet, ikisi de haklı olabilir', 'Peki biri “2 + 2 = 5” derse o da haklı olur mu?'], ['Hayır, biri yanılıyordur', 'Bulutun gerçekten ne olduğuna kim karar verir?'], ['Konusuna göre değişir', 'Hangi konularda tek cevap vardır, hangilerinde çok cevap?']],
-    y: 'Sonra Arı geldi: “Ben yalnızca bulut görüyorum.” dedi. Üç arkadaş, üç cevap! Şimdi ne düşünüyorsun?', a: 'Evde kimin en sevdiği yemek farklı? Neden aynı şeyi sevmiyoruz?', e: '“Sen neden böyle düşündün?” deyip sonuna kadar dinleyin. Farklı düşündüğünüzü söylerken “Ben başka türlü görüyorum, çünkü...” diye başlayın.' },
+    y: 'Sonra Arı geldi: “Ben yalnızca bulut görüyorum.” dedi. Üç arkadaş, üç cevap! Şimdi ne düşünüyorsun?', a: 'Evde kimin en sevdiği yemek farklı? Neden aynı şeyi sevmiyoruz?', e: '“Sen neden böyle düşündün?” deyip sonuna kadar dinleyin. Farklı düşündüğünüzü söylerken “Ben başka türlü görüyorum, çünkü...” diye başlayın.',
+    m: ['O’nun delillerinden biri de ... lisanlarınızın ve renklerinizin değişik olmasıdır.', 'Rûm suresi, 22. ayet', 'Allah insanları neden birbirinden farklı yaratmış olabilir?', 'Allah’ım, benden farklı olanı da sevgiyle dinlememe yardım et.'] },
   { id: 'empati', ad: 'Sessiz cırcır böceği', k: 'merhamet', h: 'Cırcır böceği her akşam şarkı söylerdi. O akşam sustu. Arı, “Ne güzel, sessizlik!” dedi. Kelebek, “Bize küstü galiba.” dedi. Benek ise gidip yanına oturdu.',
     s: 'Birinin ne hissettiğini sormadan bilebilir miyiz?', sec: [['Evet, yüzünden anlarız', 'Arı ile Kelebek de baktı ama farklı şey düşündü. Neden?'], ['Hayır, sormak gerekir', 'Ya anlatmak istemezse ona nasıl destek oluruz?'], ['Bazen bilebiliriz', 'Sen üzgünken seni kim hemen anlar? Nasıl anlar?']],
-    y: 'Cırcır böceğinin kemanı kırılmış. Benek keman yapmayı bilmiyor. Yine de ona yardım edebilir mi?', a: 'Sen üzgünken en çok ne iyi gelir?', e: 'Çözüm vermeden önce “Yanında oturmamı mı istersin, yardım etmemi mi?” diye sorun.' },
+    y: 'Cırcır böceğinin kemanı kırılmış. Benek keman yapmayı bilmiyor. Yine de ona yardım edebilir mi?', a: 'Sen üzgünken en çok ne iyi gelir?', e: 'Çözüm vermeden önce “Yanında oturmamı mı istersin, yardım etmemi mi?” diye sorun.',
+    m: ['(Resûlüm!) Biz seni âlemlere ancak rahmet olarak gönderdik.', 'Enbiyâ suresi, 107. ayet', 'Rahmet, sevgi ve şefkat demektir. Bir insan bulunduğu yere nasıl rahmet olur?', 'Allah’ım, üzgün olanı fark eden gözler, ona şefkat gösteren bir kalp ver.'] },
   { id: 'affet', ad: 'Yırtılan resim', k: 'affetmek', h: 'Kelebek koşarken Benek’in resmine bastı, resim yırtıldı. Kelebek “Özür dilerim.” dedi. Benek “Tamam.” dedi, ama içi hâlâ biraz üzgündü.',
     s: 'Birini affedince üzüntü hemen geçer mi?', sec: [['Evet, geçer', 'Benek “Tamam.” dedi ama üzgündü. Affetmiş miydi?'], ['Hayır, zaman ister', 'Beklerken üzüntüye ne iyi gelir?'], ['Affetmek için unutmak gerekir', 'Hem hatırlayıp hem affedebilir miyiz?']],
-    y: 'Ya Kelebek bunu bilerek yapsaydı? Ya da her gün aynı şeyi yapıp her gün özür dileseydi? Düşüncen aynı kalır mıydı?', a: 'Özür dilemek için yalnızca söz yeter mi?', e: '“Hemen barışın.” demeden önce ikisinin de hissini sorun. Sizin zor affettiğiniz küçük bir anıyı anlatabilirsiniz.' },
+    y: 'Ya Kelebek bunu bilerek yapsaydı? Ya da her gün aynı şeyi yapıp her gün özür dileseydi? Düşüncen aynı kalır mıydı?', a: 'Özür dilemek için yalnızca söz yeter mi?', e: '“Hemen barışın.” demeden önce ikisinin de hissini sorun. Sizin zor affettiğiniz küçük bir anıyı anlatabilirsiniz.',
+    m: ['Bağışlasınlar; feragat göstersinler. Allah’ın sizi bağışlamasını arzulamaz mısınız?', 'Nûr suresi, 22. ayetten', 'Kendimiz bağışlanmak isteriz. Bunu hatırlamak başkasını affetmeyi kolaylaştırır mı?', 'Allah’ım, sen çok bağışlayansın. Benim kalbimi de yumuşat.'] },
   { id: 'cesur', ad: 'Karanlık ağaç kovuğu', k: 'cesaret', h: 'Karınca’nın topu karanlık bir kovuğa yuvarlandı. Benek karanlıktan korkuyordu. Dizleri titreye titreye içeri girdi ve topu getirdi. Karınca, “Sen hiç korkmuyorsun!” dedi. Benek, “Çok korktum.” dedi.',
     s: 'Korkan biri cesur olabilir mi?', sec: [['Evet, olabilir', 'Hiç korkmasaydı yine de cesur der miydin?'], ['Hayır, cesurlar korkmaz', 'O zaman Benek’in yaptığına ne ad verirsin?'], ['Bilmem, düşünmeliyim', 'Sen korkup da yaptığın bir şeyi hatırlıyor musun?']],
-    y: 'Benek girmeyip bir büyükten yardım isteseydi? Yardım istemek de cesaret ister mi?', a: 'Seni korkutan ama yine de yaptığın bir şey var mı?', e: 'Korkusunu küçültmeyin. Tehlikeli bir şeyde bir büyüğe haber vermenin de cesaret olduğunu konuşun.' },
+    y: 'Benek girmeyip bir büyükten yardım isteseydi? Yardım istemek de cesaret ister mi?', a: 'Seni korkutan ama yine de yaptığın bir şey var mı?', e: 'Korkusunu küçültmeyin. Tehlikeli bir şeyde bir büyüğe haber vermenin de cesaret olduğunu konuşun.',
+    m: ['Korkmayın, çünkü ben sizinle beraberim; işitir ve görürüm.', 'Tâhâ suresi, 46. ayet', 'Yalnız olmadığını bilmek korkuyu nasıl değiştirir?', 'Allah’ım, korktuğumda yanımda olduğunu bana hatırlat.'] },
   { id: 'vefa', ad: 'Eski köprü', k: 'vefa', h: 'Derenin üstünde eski, küçük bir köprü vardı. Karıncaları yıllarca karşıya geçirmişti. Bir gün yanına yepyeni, parlak bir köprü yapıldı. Artık kimse eskisine uğramıyordu. Benek onun tozunu sildi.',
     s: 'Artık kullanmadığımız bir şeye teşekkür borcumuz olur mu?', sec: [['Evet, olur', 'Köprü bunu duyamaz. Öyleyse teşekkür kime iyi gelir?'], ['Hayır, o yalnızca bir köprü', 'Köprü yerine sana yardım eden bir insan olsaydı?'], ['Emin değilim', 'Eskidi diye atamadığın bir şeyin var mı?']],
-    y: 'Eski bir arkadaşın var, bir de yeni arkadaşın oldu. İkisine birden yer bulunur mu?', a: 'Uzun zamandır aramadığımız ama teşekkür etmek istediğimiz kim var?', e: 'Birlikte bir büyüğünüzü ya da eski bir dostu arayın. Kimi, neden arayacağınıza o karar versin.' },
+    y: 'Eski bir arkadaşın var, bir de yeni arkadaşın oldu. İkisine birden yer bulunur mu?', a: 'Uzun zamandır aramadığımız ama teşekkür etmek istediğimiz kim var?', e: 'Birlikte bir büyüğünüzü ya da eski bir dostu arayın. Kimi, neden arayacağınıza o karar versin.',
+    m: ['İyiliğin karşılığı iyilikten başka bir şey midir?', 'Rahmân suresi, 60. ayet', 'Bu ayet bize bir soru soruyor. Sen ne cevap verirdin?', 'Allah’ım, bana iyilik eden herkese sen de iyilik ver.'] },
   { id: 'adil', ad: 'Eşit mi, adil mi?', k: 'adalet', h: 'Üç arkadaş duvarın arkasındaki gösteriyi izlemek istedi. Zürafa uzundu, zaten görüyordu. Benek’in boyu yetmiyordu. Üç basamak vardı. Karınca, “Herkese birer tane verelim, eşit olsun!” dedi.',
     s: 'Sen basamakları nasıl dağıtırdın?', sec: [['Herkese birer tane', 'Zürafa basamağı kullanmazsa ne olur?'], ['Boyu kısa olana daha çok', 'Zürafa “Bana neden vermediniz?” derse ona ne söylersin?'], ['Kendi aralarında konuşsunlar', 'Konuşurken herkesin sözü eşit sayılmalı mı?']],
-    y: 'Basamaklar yerine üç dilim pasta olsaydı da aynı şekilde dağıtır mıydın? Neden?', a: 'Evde herkese aynı iş mi düşmeli, yapabileceği iş mi?', e: '“Haksızlık bu!” dediği bir anda “Sence adil olanı nasıl olurdu?” diye sorun.' },
+    y: 'Basamaklar yerine üç dilim pasta olsaydı da aynı şekilde dağıtır mıydın? Neden?', a: 'Evde herkese aynı iş mi düşmeli, yapabileceği iş mi?', e: '“Haksızlık bu!” dediği bir anda “Sence adil olanı nasıl olurdu?” diye sorun.',
+    m: ['Adaletli olun.', 'Mâide suresi, 8. ayetten', 'Sevmediğimiz birine karşı da adil olabilir miyiz?', 'Allah’ım, herkese hakkını vermeme yardım et.'] },
   { id: 'sabir', ad: 'Aceleci tomurcuk', k: 'sabır', h: 'Benek bir gül tomurcuğu buldu. Açılmasını çok istiyordu. Bir gün bekledi, iki gün bekledi. “Yapraklarını ben mi açsam?” diye düşündü. Karınca, “Dur!” dedi.',
     s: 'Beklemek hiçbir şey yapmamak mıdır?', sec: [['Evet, boş durmaktır', 'Tomurcuk beklerken içinde neler oluyor olabilir?'], ['Hayır, bir şey yapmaktır', 'Beklerken Benek gül için ne yapabilir?'], ['Neyi beklediğine bağlı', 'Beklemesi güzel olan bir şey söyler misin?']],
-    y: 'Ya tomurcuk susuz kaldığı için açılmıyorsa? Sabretmek mi gerekir, harekete geçmek mi?', a: 'Beklemeye değen bir şey söyleyelim.', e: 'Fasulye ya da çiçek ekip birlikte bekleyin. Beklerken neler yaptığınızı konuşun.' },
+    y: 'Ya tomurcuk susuz kaldığı için açılmıyorsa? Sabretmek mi gerekir, harekete geçmek mi?', a: 'Beklemeye değen bir şey söyleyelim.', e: 'Fasulye ya da çiçek ekip birlikte bekleyin. Beklerken neler yaptığınızı konuşun.',
+    m: ['Allah muhakkak sabredenlerle beraberdir.', 'Bakara suresi, 153. ayetten', 'Beklerken Allah’ın seninle beraber olduğunu bilmek sana ne hissettirir?', 'Allah’ım, beklerken içimi ferah tut, elimden geleni yapmama yardım et.'] },
   { id: 'mutlu', ad: 'Dilek balonu', k: 'mutluluk', h: 'Benek bir balon buldu. Balon her dileği yerine getiriyordu. Pasta istedi, geldi. Oyuncak istedi, geldi. Akşam odası dopdoluydu, ama Benek pencereden oynayan arkadaşlarına bakıyordu.',
     s: 'İstediği her şeye sahip olan biri hep mutlu olur mu?', sec: [['Evet, olur', 'O zaman Benek neden pencereden bakıyordu?'], ['Hayır, olmaz', 'Peki mutlu olmak için ne gerekir?'], ['Bazen olur, bazen olmaz', 'Seni kısa süre mutlu eden bir şeyle uzun süre mutlu eden bir şey söyler misin?']],
-    y: 'Balonda tek dilek kaldı. Benek onu kendisi için değil, bir arkadaşı için kullandı. Sence hangi dilek onu daha mutlu etti?', a: 'Bugün seni mutlu eden ama parayla alınmayan şey neydi?', e: 'Her akşam herkes günün bir güzel anını söylesin. Sizinki de küçük bir şey olsun.' },
+    y: 'Balonda tek dilek kaldı. Benek onu kendisi için değil, bir arkadaşı için kullandı. Sence hangi dilek onu daha mutlu etti?', a: 'Bugün seni mutlu eden ama parayla alınmayan şey neydi?', e: 'Her akşam herkes günün bir güzel anını söylesin. Sizinki de küçük bir şey olsun.',
+    m: ['Bilesiniz ki, kalpler ancak Allah’ı anmakla huzur bulur.', 'Ra’d suresi, 28. ayetten', 'Huzur ile bir oyuncağa sevinmek aynı şey mi?', 'Allah’ım, kalbimi huzurla doldur.'] },
   { id: 'arkadas', ad: 'Yeni gelen', k: 'arkadaşlık', h: 'Bahçeye yeni bir tırtıl geldi. Benek’le hiç konuşmadı, ama her gün yanına oturdu. Birlikte sessizce güneşi izlediler. Bir gün tırtıl gelmedi. Benek onu özlediğini fark etti.',
     s: 'Hiç konuşmadan arkadaş olunabilir mi?', sec: [['Evet, olunur', 'O zaman arkadaş olmak için en az ne gerekir?'], ['Hayır, konuşmak gerekir', 'Benek onu özledi. Arkadaşın olmayan birini özler misin?'], ['Başka bir şey gerekir', 'Nedir o? Bir tane bul.']],
-    y: 'Tırtıl geri geldi, ama artık bir kelebekti! Görünüşü bambaşka. Hâlâ aynı arkadaş mı?', a: 'Bir arkadaşı iyi arkadaş yapan şey nedir?', e: 'Okuldaki arkadaşlarını saydırmak yerine “Yanında kendini rahat hissettiğin kim?” diye sorun.' },
+    y: 'Tırtıl geri geldi, ama artık bir kelebekti! Görünüşü bambaşka. Hâlâ aynı arkadaş mı?', a: 'Bir arkadaşı iyi arkadaş yapan şey nedir?', e: 'Okuldaki arkadaşlarını saydırmak yerine “Yanında kendini rahat hissettiğin kim?” diye sorun.',
+    m: ['Müminler ancak kardeştirler. Öyleyse kardeşlerinizin arasını düzeltin.', 'Hucurât suresi, 10. ayetten', 'Küsmüş iki arkadaşı sen nasıl barıştırırdın?', 'Allah’ım, arkadaşlarımı koru, aramızdaki sevgiyi çoğalt.'] },
   { id: 'gorunus', ad: 'Buruşuk hediye', k: 'dış görünüş', h: 'Benek’e iki hediye geldi. Biri ışıl ışıl bir kutudaydı, içi boştu. Diğeri buruşuk bir kâğıda sarılıydı. İçinde Karınca’nın üç gün uğraşıp yaptığı küçük bir kayık vardı.',
     s: 'Bir şeyin değerli olduğunu nasıl anlarız?', sec: [['Güzel görünmesinden', 'Işıl ışıl kutunun içi boştu. Şimdi ne dersin?'], ['Emek verilmesinden', 'Emek verilen ama beğenmediğin bir şey de değerli mi?'], ['Bize ne hissettirdiğinden', 'Başkası için değersiz bir şey senin için değerli olabilir mi?']],
-    y: 'Benek yeni birini gördü; kıyafeti eski ve yamalıydı. Onu tanımak için neye bakmalı?', a: 'Evimizde ucuz ama çok değerli olan şey hangisi?', e: 'Bir eşyayı seçip hikâyesini anlatın: Kim yaptı, kim verdi, neden saklıyoruz?' },
+    y: 'Benek yeni birini gördü; kıyafeti eski ve yamalıydı. Onu tanımak için neye bakmalı?', a: 'Evimizde ucuz ama çok değerli olan şey hangisi?', e: 'Bir eşyayı seçip hikâyesini anlatın: Kim yaptı, kim verdi, neden saklıyoruz?',
+    m: ['Biz insanı en güzel biçimde yarattık.', 'Tîn suresi, 4. ayet', 'Bütün insanlar güzel yaratıldıysa, birine bakınca önce neyi görmeliyiz?', 'Allah’ım, insanların kalbindeki güzelliği görmemi sağla.'] },
   { id: 'dogru', ad: 'Mor kazak', k: 'dürüstlük', h: 'Karınca, Benek’e mor bir kazak ördü. Kazak hem büyüktü hem de kaşındırıyordu. Karınca heyecanla sordu: “Beğendin mi?” Benek bir an durdu.',
     s: 'Benek ne demeli?', sec: [['“Çok beğendim!” demeli', 'Karınca bir tane daha örerse ne olur?'], ['“Beğenmedim.” demeli', 'Bunu Karınca’yı kırmadan söylemenin bir yolu var mı?'], ['Başka bir şey söylemeli', 'Hem doğru hem nazik bir cümle kurar mısın?']],
-    y: 'Ya Karınca kazağı gösteriye giyip çıkacak olsaydı ve sana fikrini sorsaydı? Yine aynı cevabı verir miydin?', a: 'Doğruyu söylemek her zaman kolay mı?', e: '“Emeğine sevindim, bana biraz büyük geldi.” gibi hem doğru hem nazik cümleleri oyunla deneyin.' },
+    y: 'Ya Karınca kazağı gösteriye giyip çıkacak olsaydı ve sana fikrini sorsaydı? Yine aynı cevabı verir miydin?', a: 'Doğruyu söylemek her zaman kolay mı?', e: '“Emeğine sevindim, bana biraz büyük geldi.” gibi hem doğru hem nazik cümleleri oyunla deneyin.',
+    m: ['Doğru söz söyleyin.', 'Ahzâb suresi, 70. ayetten', 'Doğru söz aynı zamanda güzel söz de olabilir mi?', 'Allah’ım, dilimi doğru ve tatlı sözlü eyle.'] },
   { id: 'kural', ad: 'Kuralsız oyun', k: 'kurallar', h: 'Arkadaşlar saklambaç oynuyordu. Arı, “Bugün hiç kural olmasın!” dedi. Kimi saymadan aradı, kimi eve gitti, kimi hiç saklanmadı. Biraz sonra herkes birbirine “Oyun bitti mi?” diye sordu.',
     s: 'Kural olmasa daha özgür olur muyuz?', sec: [['Evet, istediğimizi yaparız', 'Peki istedikleri oyunu oynayabildiler mi?'], ['Hayır, oyun bozulur', 'Kötü bir kural da olabilir mi?'], ['Bazı kurallar gerekir', 'Hangi kuralı asla kaldırmazdın?']],
-    y: 'Ya kuralları hep aynı kişi koysaydı? O zaman oyun nasıl olurdu?', a: 'Evimizde değiştirmek istediğin bir kural var mı? Neden?', e: 'Küçük bir ev kuralını birlikte yeniden yazın. Nedenini o anlatsın. Güvenlik kurallarının neden değişmediğini de konuşun.' },
+    y: 'Ya kuralları hep aynı kişi koysaydı? O zaman oyun nasıl olurdu?', a: 'Evimizde değiştirmek istediğin bir kural var mı? Neden?', e: 'Küçük bir ev kuralını birlikte yeniden yazın. Nedenini o anlatsın. Güvenlik kurallarının neden değişmediğini de konuşun.',
+    m: ['Göğü Allah yükseltti ve mîzanı (dengeyi) O koydu. Sakın dengeyi bozmayın.', 'Rahmân suresi, 7 ve 8. ayetler', 'Güneş, ay ve mevsimler hep bir düzen içinde. Düzen olmasa ne olurdu?', 'Allah’ım, dünyadaki güzel dengeyi korumama yardım et.'] },
   { id: 'buyumek', ad: 'Eski ayakkabı', k: 'değişmek', h: 'Benek dolapta minicik bir ayakkabı buldu. Annesi, “Bu senindi.” dedi. Benek ayağını soktu, olmadı. Bebeklik resmine baktı. “Bu ben miyim? Hiç benzemiyoruz!” dedi.',
     s: 'Resimdeki bebek ile şimdiki Benek aynı kişi mi?', sec: [['Evet, aynı', 'Boyu, sesi, sevdikleri değişti. Aynı kalan ne?'], ['Hayır, artık başka biri', 'O zaman annesi neden ikisine de “yavrum” diyor?'], ['Hem aynı hem farklı', 'Bir şey nasıl hem aynı hem farklı olur? Örnek bulur musun?']],
-    y: 'Bir ağaç her yıl yeni yapraklar açar, eskileri düşer. O hâlâ aynı ağaç mı?', a: 'Büyüyünce hiç değişmesin istediğin şey ne?', e: 'Bebeklik fotoğrafına birlikte bakın. “Ne değişti, ne aynı kaldı?” diye iki liste yapın.' },
+    y: 'Bir ağaç her yıl yeni yapraklar açar, eskileri düşer. O hâlâ aynı ağaç mı?', a: 'Büyüyünce hiç değişmesin istediğin şey ne?', e: 'Bebeklik fotoğrafına birlikte bakın. “Ne değişti, ne aynı kaldı?” diye iki liste yapın.',
+    m: ['Sizi güçsüz yaratan, sonra güçsüzlüğün ardından kuvvet veren ... Allah’tır.', 'Rûm suresi, 54. ayetten', 'Bebekken yapamayıp şimdi yaptığın şeyler neler? Bu güç sana nasıl geldi?', 'Allah’ım, beni sağlıkla, iyilikle büyüt.'] },
   { id: 'soru', ad: 'Soru sandığı', k: 'soru sormak', h: 'Benek bir sandık buldu. Sandık yalnızca güzel bir soru duyunca açılıyordu. “Saat kaç?” dedi, açılmadı. “Adın ne?” dedi, açılmadı. Biraz düşündü ve bir soru daha sordu. Sandık çıt diye açıldı!',
     s: 'Sandık en çok nasıl soruları sever?', sec: [['Cevabını kimsenin bilmediği soruları', 'Cevabı bilinen bir soru da güzel olabilir mi?'], ['Uzun uzun düşündüren soruları', 'Seni en çok düşündüren soru hangisiydi?'], ['Karşıdakini gülümseten soruları', 'Kolay sorular mı gülümsetir, zor sorular mı?']],
-    y: 'Sandığın içinden bir kâğıt çıktı: “Şimdi sen sor!” Sandığı açan soru sence neydi?', a: 'Bugün en çok merak ettiğin şey neydi?', e: 'Sorduğu bir soruya bu kez hemen cevap vermeyin. “Güzel soru, sence?” deyin ve bekleyin.' }
+    y: 'Sandığın içinden bir kâğıt çıktı: “Şimdi sen sor!” Sandığı açan soru sence neydi?', a: 'Bugün en çok merak ettiğin şey neydi?', e: 'Sorduğu bir soruya bu kez hemen cevap vermeyin. “Güzel soru, sence?” deyin ve bekleyin.',
+    m: ['Sana bu mübarek Kitab’ı, âyetlerini düşünsünler ... diye indirdik.', 'Sâd suresi, 29. ayetten', 'Allah bizden neden düşünmemizi istiyor olabilir?', 'Rabbim, benim ilmimi artır. (Tâhâ suresi, 114. ayetten)'] }
 ];
 const DS_SON = ['Aynı düşünüyorum', 'Biraz değişti', 'Hâlâ düşünüyorum'], DS_TOHUM = [['Neden...', 'Neden bazı şeyler herkese aynı gelmez?'], ['Ya ... olsaydı?', 'Ya hayvanlar konuşabilseydi?'], ['Her zaman ... mı?', 'Büyükler her zaman haklı mı?']];
 const dsBul = id => DUSUN.find(d => d.id === id);
@@ -1629,9 +1659,16 @@ const dsBul = id => DUSUN.find(d => d.id === id);
 const dsSira = () => { const son = d => veri.dusun.findLast(x => x.id === d.id)?.zaman || 0; return DUSUN.slice().sort((a, b) => son(a) - son(b))[0]; };
 /* Son hikâyeden bu yana 7 gün geçtiyse 0, yoksa kalan gün */
 const dsKalan = () => { const s = veri.dusun.at(-1); return s ? Math.max(0, 7 - (bugun() - gunNo(s.zaman))) : 0; };
-const dsKart = () => { const n = dsKalan(), d = dsSira(); return n ? `<p class="esit">Benek yeni düşünme hikâyesini ${n} gün sonra getirecek.</p>`
+/* Cuma, kandil ve bayramlar için küçük bir selam. Tarihler Diyanet'in 2027 takvimine göredir, her yıl yenilenmeli. */
+const OZELGUN = [['2027-01-04', 1, 'Miraç Kandili'], ['2027-01-22', 1, 'Berat Kandili'], ['2027-02-08', 1, 'Ramazan’ın ilk günü'], ['2027-03-05', 1, 'Kadir Gecesi'], ['2027-03-09', 3, 'Ramazan Bayramı'], ['2027-05-16', 4, 'Kurban Bayramı'], ['2027-08-13', 1, 'Mevlid Kandili'], ['2027-12-02', 1, 'Regaib Kandili'], ['2027-12-24', 1, 'Miraç Kandili']];
+const dsGun = () => { const o = OZELGUN.find(([t, n]) => { const f = bugun() - gunNo(t + 'T12:00:00'); return f >= 0 && f < n; });
+  const s = o ? `Bugün ${o[2]}! ${/Bayram/.test(o[2]) ? 'Bayramın kutlu olsun. Bugün kimin gönlünü alalım?' : 'Bugün sevdiklerin için güzel bir dua et.'}` : new Date().getDay() === 5 ? 'Hayırlı cumalar! Bugün kime küçük bir iyilik yapalım?' : ''; return s ? `<p class="serit gun-soz">${s}</p>` : ''; };
+const dsKart = () => dsGun() + dsHafta();
+const dsHafta = () => { const n = dsKalan(), d = dsSira(); return n ? `<p class="esit">Benek yeni düşünme hikâyesini ${n} gün sonra getirecek.</p>`
   : `<section class="kart durak ds-k"><div><h2>Benek’le düşünme saati</h2><p>Bu haftanın hikâyesi: ${d.ad}. Doğru ya da yanlış yok, düşünmek var!</p><button class="ikincil" data-is="dusun">Hikâyeyi dinle</button></div>${benek('mini')}</section>`; };
-const dsSoz = () => { const e = ekran, d = dsBul(e.id); return [`${d.ad}. ${d.h}`, d.s, `${d.sec[e.sec]?.[1]} Neden böyle düşündüğünü yüksek sesle anlat.`, d.y, `Şimdi soru sorma sırası sende! ${DS_TOHUM[e.toh][1]} Sen de aklına gelen bir soruyu yüksek sesle söyle.`, `Ne güzel düşündük! Bu akşam ailene sor: ${d.a}`][e.i]; };
+/* Sesli okurken parantez içi ve tırnak işaretleri okunmaz */
+const dsDuz = t => t.replace(/\s*\([^)]*\)/g, '').replace(/[«»]/g, '').replace(/ \.\.\./g, ',');
+const dsSoz = () => { const e = ekran, d = dsBul(e.id); return [`${d.ad}. ${d.h}`, d.s, `${d.sec[e.sec]?.[1]} Neden böyle düşündüğünü yüksek sesle anlat.`, d.y, `Kalbimize bir ışık. ${d.m[1]}. ${dsDuz(d.m[0])} ${d.m[2]}`, `Şimdi soru sorma sırası sende! ${DS_TOHUM[e.toh][1]} Sen de aklına gelen bir soruyu yüksek sesle söyle.`, `Ne güzel düşündük! Bu akşam ailene sor: ${d.a} Şimdi birlikte dua edelim. ${dsDuz(d.m[3])}`][e.i]; };
 const dsGit = e => { git({ ad: 'dusun', toh: 0, ...e }); if (trSes && veri.ses !== false) soyle(dsSoz()); };
 EKRAN.dusun = () => {
   const e = ekran, d = dsBul(e.id), ileri = t => `<nav class="dugmeler"><button class="ana" data-is="dsIleri">${t}</button></nav>`, sec = (l, is) => `<div class="secenek">${l.map((x, i) => `<button data-is="${is}" data-i="${i}">${x}</button>`).join('')}</div>`;
@@ -1640,8 +1677,9 @@ EKRAN.dusun = () => {
     () => ['Sen ne dersin?', `<p class="soru-o">${d.s}</p><p>Burada yanlış cevap yok. İçinden geçeni seç.</p>${sec(d.sec.map(x => x[0]), 'dsSec')}`],
     () => ['Hmm, ilginç!', `<p>“${d.sec[e.sec][0]}” dedin.</p><p class="soru-o">${d.sec[e.sec][1]}</p><p>Neden böyle düşündüğünü yanındakine ya da bana yüksek sesle anlat. Acelemiz yok.</p>${ileri('Anlattım')}`],
     () => ['Bir de şöyle bakalım', `<p>${d.y}</p><p class="soru-o">Şimdi ne düşünüyorsun?</p>${sec(DS_SON, 'dsSon')}`],
+    () => ['Kalbimize bir ışık', `<blockquote class="ayet"><p>“${d.m[0]}”</p><footer>${d.m[1]}</footer></blockquote><p class="soru-o">${d.m[2]}</p><p>İçinden geçeni yanındakine ya da bana anlat.</p>${ileri('Düşündüm')}`],
     () => ['Soru sorma sırası sende', `<p>Düşünürler en çok soru sormayı sever. Bir başlangıç seç, gerisini sen tamamla ve yüksek sesle sor.</p><div class="secim">${DS_TOHUM.map((x, i) => `<button data-is="dsToh" data-i="${i}" aria-pressed="${i === e.toh}">${x[0]}</button>`).join('')}</div><p>Benek’in sorusu: “${DS_TOHUM[e.toh][1]}”</p>${ileri('Sorumu sordum')}`],
-    () => ['Ne güzel düşündük!', `<p>${['Düşünceni korudun. Nedenini anlatabilmen çok değerli.', 'Yeni bir şey duyunca düşünceni değiştirdin. Bu da büyük bir beceri!', 'Hâlâ düşünüyorsun. Bazı sorular uzun uzun düşünülmeyi hak eder.'][e.son]}</p><p class="soru-o">Bu akşam ailene sor: ${d.a}</p><nav class="dugmeler"><button class="ana" data-is="ana">Bahçeye dön</button></nav>`]
+    () => ['Ne güzel düşündük!', `<p>${['Düşünceni korudun. Nedenini anlatabilmen çok değerli.', 'Yeni bir şey duyunca düşünceni değiştirdin. Bu da büyük bir beceri!', 'Hâlâ düşünüyorsun. Bazı sorular uzun uzun düşünülmeyi hak eder.'][e.son]}</p><p class="soru-o">Bu akşam ailene sor: ${d.a}</p><blockquote class="ayet dua"><p>${d.m[3].replace(/ \((.*)\)$/, '</p><footer>$1</footer>')}${d.m[3].endsWith(')') ? '' : '</p>'}</blockquote><nav class="dugmeler"><button class="ana" data-is="ana">Bahçeye dön</button></nav>`]
   ][e.i]();
   return ust('Benek’le düşünme saati', geriD) + `<section class="kart ders"><div class="anlat">${benek('mini')}<div><h2>${b}</h2>${trSes ? '<button class="ikincil kucuk" data-is="dsOku">Sesli oku</button>' : ''}</div></div>${g}</section>`;
 };
@@ -1651,8 +1689,8 @@ Object.assign(IS, {
   dsSon: x => { veri.dusun = [...veri.dusun, { id: ekran.id, zaman: Date.now(), sec: ekran.sec, son: +x.i }].slice(-120); kaydet(); dsGit({ ...ekran, i: 4, son: +x.i }); }
 });
 /* Ebeveyn alanı: son hikâye, çocuğun seçimi ve konuşmayı sürdürmek için ipucu */
-const dsEbeveyn = () => { const l = veri.dusun.slice(-8).reverse().filter(x => dsBul(x.id)), yaz1 = x => { const d = dsBul(x.id); return `<p>${d.s}<br>İlk düşüncesi: <b>${d.sec[x.sec][0]}</b><br>Hikâye değişince: <b>${DS_SON[x.son]}</b></p><p>Konuşmayı sürdürmek için: ${d.e}</p>`; };
-  return `<section class="kart"><h2>Düşünme saati</h2><p>Haftada bir gelir, puanı ve doğru cevabı yoktur. Seçimleri bir ölçü değil, sohbet başlangıcıdır.</p>${l.length ? `<h3>${dsBul(l[0].id).ad}<small>, ${tarih(l[0].zaman)}</small></h3>${yaz1(l[0])}${l.slice(1).map(x => `<details><summary>${dsBul(x.id).ad}<small>${tarih(x.zaman)}</small></summary>${yaz1(x)}</details>`).join('')}` : '<p>İlk hikâye ana ekranda bekliyor. Yanında olursanız daha güzel olur, dinleyip “Neden?” diye sormanız yeter.</p>'}</section>`; };
+const dsEbeveyn = () => { const l = veri.dusun.slice(-8).reverse().filter(x => dsBul(x.id)), yaz1 = x => { const d = dsBul(x.id); return `<p>${d.s}<br>İlk düşüncesi: <b>${d.sec[x.sec][0]}</b><br>Hikâye değişince: <b>${DS_SON[x.son]}</b></p><p>Konuşmayı sürdürmek için: ${d.e}</p><p>Ayet: “${d.m[0]}” (${d.m[1]})</p>`; };
+  return `<section class="kart"><h2>Düşünme saati</h2><p>Haftada bir gelir, puanı ve doğru cevabı yoktur. Seçimleri bir ölçü değil, sohbet başlangıcıdır. Ayetler Diyanet’in Kur’an sitesindeki Diyanet Vakfı mealinden, ayeti yazılmayan dualar uygulama için yazıldı.</p>${l.length ? `<h3>${dsBul(l[0].id).ad}<small>, ${tarih(l[0].zaman)}</small></h3>${yaz1(l[0])}${l.slice(1).map(x => `<details><summary>${dsBul(x.id).ad}<small>${tarih(x.zaman)}</small></summary>${yaz1(x)}</details>`).join('')}` : '<p>İlk hikâye ana ekranda bekliyor. Yanında olursanız daha güzel olur, dinleyip “Neden?” diye sormanız yeter.</p>'}</section>`; };
 const dusunYedek = l => (Array.isArray(l) ? l : []).filter(x => dsBul(x?.id) && [0, 1, 2].includes(x.sec) && [0, 1, 2].includes(x.son)).map(x => ({ id: x.id, zaman: Number(x.zaman) || 0, sec: x.sec, son: x.son })).slice(-120);
 
 /* ---------- Aile hesabı ve eşitleme ----------

@@ -102,6 +102,7 @@ h2 small{font-weight:400;font-size:17px;color:var(--soluk);margin-left:6px}
 .gun-s{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}.gun-s li{border-radius:12px;padding:4px 12px;background:#d3e4c6;color:#4a5c3f;font-size:15px}.gun-s .bitti{background:var(--yaprak);color:#fff}.gun-s .simdi{background:#fff;color:#a02a5b;font-weight:700;box-shadow:inset 0 0 0 2px var(--gul)}.ses-d{justify-self:end}
 .soz{display:grid;gap:8px;font-size:21px;max-width:30em}.geri .soru-o{font-weight:700;font-size:21px;margin:10px 0}.geri .secenek button{background:#fff}
 .notlar h3{font-size:18px;margin:16px 0 4px;color:#8c2350}.notlar ul{padding-left:1.2em}.notlar .not{margin-top:2px}
+.soru-b h2,.soru-o{white-space:pre-line}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="papatya" viewBox="0 0 40 40"><g fill="#fff" stroke="#b7a9ad" stroke-width="1"><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(0 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(45 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(90 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(135 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(180 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(225 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(270 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(315 20 20)"/></g><circle cx="20" cy="20" r="6.5" fill="#ffc933" stroke="#c78d00"/></symbol></svg>
 <main id="app"></main><script>
@@ -446,9 +447,9 @@ Object.assign(sorular, {
       return { bec: 'Kalan kesri bulma', m: `Pasta ${q} eş dilim. ${p} dilimi yendi. Kalan bölüm hangi kesir?`, tip: 'sec', sec: sec(k, [`${p}/${q}`, `${q - p}/${q + 1}`, `${q - p}/${q - 1}`]), c: k, ip: `Önce kalan dilimleri bul: ${q} − ${p}.`, ipGor: V('pasta', q - p, q), ac: `${q} − ${p} = ${q - p} dilim kaldı: ${k}.` }; }
   ],
   ptop: [
-    () => { const a = r(12, 60) * 5, b = r(5, 50) * 5; return { bec: 'Toplama problemi', m: `Konyaaltı sahilinde sabah ${a}, öğleden sonra ${b} çakıl taşı topladık. Toplam kaç taş oldu?`, tip: 'yaz', c: a + b, ip: 'İki parça birleşiyor. Birleşince toplarız.', ipGor: V('sema', [a, b], '?'), ac: `${a} + ${b} = ${a + b} taş.` }; },
-    () => { const a = r(40, 90) * 5, b = r(5, 35) * 5; return { bec: 'Çıkarma problemi', m: `Bahçede ${a} gül vardı. ${b} tanesini komşulara verdik. Kaç gül kaldı?`, tip: 'yaz', c: a - b, ip: 'Bütün belli, bir parçası gitti. Kalanı bulmak için çıkar.', ipGor: V('sema', [b, '?'], a), ac: `${a} − ${b} = ${a - b} gül.` }; },
-    () => { const b = r(10, 80), f = r(5, 60), a = b + f; return { bec: 'Fark problemi', m: `Ece'nin ${a}, Can'ın ${b} çıkartması var. Ece'nin kaç fazla çıkartması var?`, tip: 'yaz', c: f, ip: 'Farkı bulmak için büyük sayıdan küçüğü çıkar.', ipGor: V('sema', [b, '?'], a), ac: `${a} − ${b} = ${f} fazla.` }; },
+    () => { const a = r(12, 60) * 5, b = r(5, 50) * 5; return { bec: 'Toplama problemi', m: pick([`Konyaaltı sahilinde sabah ${a}, öğleden sonra ${b} çakıl taşı topladık. Toplam kaç taş oldu?`, `Çiftçi cumartesi ${a}, pazar ${b} portakal topladı. İki günde kaç portakal topladı?`, `Okulumuzda ${a} kız, ${b} erkek öğrenci var. Okulda kaç öğrenci var?`]), tip: 'yaz', c: a + b, ip: 'İki parça birleşiyor. Birleşince toplarız.', ipGor: V('sema', [a, b], '?'), ac: `${a} + ${b} = ${a + b}.` }; },
+    () => { const a = r(40, 90) * 5, b = r(5, 35) * 5; return { bec: 'Çıkarma problemi', m: pick([`Bahçede ${a} gül vardı. ${b} tanesini komşulara verdik. Kaç gül kaldı?`, `Manavda ${a} elma vardı. ${b} elma satıldı. Kaç elma kaldı?`, `Yarışta ${a} balon vardı. ${b} balon patladı. Kaç balon kaldı?`]), tip: 'yaz', c: a - b, ip: 'Bütün belli, bir parçası gitti. Kalanı bulmak için çıkar.', ipGor: V('sema', [b, '?'], a), ac: `${a} − ${b} = ${a - b}.` }; },
+    () => { const b = r(10, 80), f = r(5, 60), a = b + f, es = pick(['çıkartması', 'boncuğu', 'bilyesi']); return { bec: 'Fark problemi', m: `Ece'nin ${a}, Can'ın ${b} ${es} var. Ece'nin kaç fazla ${es} var?`, tip: 'yaz', c: f, ip: 'Farkı bulmak için büyük sayıdan küçüğü çıkar.', ipGor: V('sema', [b, '?'], a), ac: `${a} − ${b} = ${f} fazla.` }; },
     () => { const t = r(0, 1), a = r(20, 80), b = r(5, 19); return { bec: 'Doğru işlemi seçme', m: t ? `Tramvayda ${a} yolcu vardı. Durakta ${b} kişi daha bindi. Kaç yolcu oldu? Hangi işlemi yapmalıyız?` : `Tramvayda ${a} yolcu vardı. Durakta ${b} kişi indi. Kaç yolcu kaldı? Hangi işlemi yapmalıyız?`, tip: 'sec', sec: [`${a} + ${b}`, `${a} − ${b}`], c: `${a} ${t ? '+' : '−'} ${b}`, ip: 'Yolcular çoğalıyor mu, azalıyor mu?', ac: t ? 'Yolcular çoğaldı, toplarız.' : 'Yolcular azaldı, çıkarırız.' }; }
   ],
   pcarp: [
@@ -537,7 +538,7 @@ const YENI = {
   ],
   problem: [
     { id: 'ptop', ad: 'Topla mı, çıkar mı?', simge: '+ −', adimlar: [
-      { b: 'Dedektif Benek iş başında', y: 'Problem, içinde gizem olan küçük bir hikâyedir. Dedektif üç şey sorar: Ne biliyorum? Ne soruluyor? Çoğalıyor mu, azalıyor mu?', gor: V('sema', [120, 80], '?') },
+      { b: 'Sayılar büyüyor', y: 'Sayılar büyüse de gizem aynı yoldan çözülür. Dedektif üç şey sorar: Ne biliyorum? Ne soruluyor? Çoğalıyor mu, azalıyor mu?', gor: V('sema', [120, 80], '?') },
       { b: 'Birinci gizem', y: 'Sahilde sabah 120, akşam 80 taş topladık. Hepsi kaç? İki parça birleşti, bütün soruluyor. Topla: 200 taş. Gizem çözüldü!', gor: V('sema', [120, 80], 200) },
       { b: 'İkinci gizem', y: '150 gülün 50 tanesini verdik. Kaç kaldı? Bütün belli, bir parça gitti. Çıkar: 100 gül.', gor: V('sema', [50, 100], 150) },
       { b: 'Kim daha fazla?', y: '“Kaç fazla?” sorusu farkı sorar. Büyükten küçüğü çıkarırız. 45 ile 30 arasındaki fark 15.', gor: V('sema', [30, 15], 45) }],
@@ -815,9 +816,9 @@ const REHBER = {
   'Pay ve paydayı ayırt etme': (s, n) => ({ yan: Y({}, s.c === n[0] ? n[1] : n[0], 'pay ile paydayı karıştırıyor', 'Öbür kattakini söyledin! Pay üst katta, payda alt katta oturur.'), ara: { m: `${s.m.includes('paydası') ? 'Payda' : 'Pay'} hangi katta?`, sec: ['üstte', 'altta'], c: s.m.includes('paydası') ? 'altta' : 'üstte', son: 'O kattaki sayıyı yaz.' } }),
   'Pay kadar birim kesir': (s, n) => ({ yan: Y({}, n[1], 'pay ile paydayı karıştırıyor', `${n[1]}, bütün parça sayısı. Biz boyalı parçaları arıyoruz.`) }),
   'Kalan kesri bulma': (s, n) => ({ yan: { [`${n[1]}/${n[0]}`]: ['kalan yerine yenen bölümü yazıyor', 'Bu, yenen bölüm. Soru tabakta kalanı soruyor.'] }, ara: { m: `${n[0]} dilimden ${n[1]} tanesi yendi. Kaç dilim kaldı?`, c: n[0] - n[1], son: `Kalan ${n[0] - n[1]} dilim üste, bütün ${n[0]} dilim alta.` } }),
-  'Toplama problemi': (s, n) => ({ yan: Y({}, Math.abs(n[0] - n[1]), 'toplama gereken yerde çıkarıyor', 'Sayıları çıkarmışsın. Hikâyeyi bir daha oku.'), ara: yon('Taşlarımız çoğaldı mı, azaldı mı?', true, `Çoğaldı, o zaman topla: ${n[0]} + ${n[1]}.`) }),
-  'Çıkarma problemi': (s, n) => ({ yan: Y({}, n[0] + n[1], 'çıkarma gereken yerde topluyor', 'Sayıları toplamışsın. Hikâyeyi bir daha oku.'), ara: yon('Bahçedeki güller çoğaldı mı, azaldı mı?', false, `Azaldı, o zaman çıkar: ${n[0]} − ${n[1]}.`) }),
-  'Fark problemi': (s, n) => ({ yan: Y({}, n[0] + n[1], '“kaç fazla” sorusunda topluyor', '“Kaç fazla?” ikisinin toplamını değil, aradaki farkı sorar.'), ara: { m: 'Kimin çıkartması daha çok?', sec: ['Ece', 'Can'], c: 'Ece', son: `Ece’nin ${n[0]}, Can’ın ${n[1]}. Büyükten küçüğü çıkar.` } }),
+  'Toplama problemi': (s, n) => ({ yan: Y({}, Math.abs(n[0] - n[1]), 'toplama gereken yerde çıkarıyor', 'Sayıları çıkarmışsın. Hikâyeyi bir daha oku.'), ara: yon('İki sayı birleşince çoğaldı mı, azaldı mı?', true, `Çoğaldı, o zaman topla: ${n[0]} + ${n[1]}.`) }),
+  'Çıkarma problemi': (s, n) => ({ yan: Y({}, n[0] + n[1], 'çıkarma gereken yerde topluyor', 'Sayıları toplamışsın. Hikâyeyi bir daha oku.'), ara: yon('Baştaki sayı çoğaldı mı, azaldı mı?', false, `Azaldı, o zaman çıkar: ${n[0]} − ${n[1]}.`) }),
+  'Fark problemi': (s, n) => ({ yan: Y({}, n[0] + n[1], '“kaç fazla” sorusunda topluyor', '“Kaç fazla?” ikisinin toplamını değil, aradaki farkı sorar.'), ara: { m: 'Hangisinde daha çok var?', sec: ['Ece', 'Can'], c: 'Ece', son: `Ece’nin ${n[0]}, Can’ın ${n[1]}. Büyükten küçüğü çıkar.` } }),
   'Doğru işlemi seçme': (s, n) => s.m.startsWith('Tramvay') ? { ara: yon('Tramvaydaki yolcular çoğaldı mı, azaldı mı?', s.m.includes('bindi'), s.m.includes('bindi') ? 'Çoğalınca toplarız.' : 'Azalınca çıkarırız.') } : { ara: { m: 'Burada ne oluyor?', sec: ['eşit gruplar birleşiyor', 'eşit paylaştırılıyor'], c: String(s.c).includes('×') ? 'eşit gruplar birleşiyor' : 'eşit paylaştırılıyor', son: String(s.c).includes('×') ? 'Eşit gruplar birleşince çarparız.' : 'Eşit paylaştırınca böleriz.' } },
   'Paylaştırma problemi': (s, n) => ({ yan: Y(Y({}, n[0] - n[1], 'bölme yerine çıkarma yapıyor', 'Çıkarmışsın. Oysa papatyaları eşit dağıtıyoruz.'), n[0] * n[1], 'bölme yerine çarpma yapıyor', 'Çarpınca çok fazla oldu! Papatyaları dağıtıyoruz, her vazoya az düşer.'), ara: { m: `Her vazoya 2 papatya koysak ${n[1]} vazoya kaç papatya gider?`, c: 2 * n[1], son: 2 * n[1] === n[0] ? 'Hepsi bitti bile! Demek ki her vazoda kaç oldu?' : `Daha ${n[0] - 2 * n[1]} papatyamız var. Dağıtmaya devam et.` } }),
   'Gruplama problemi': (s, n) => ({ yan: Y(Y({}, n[0] - n[1], 'bölme yerine çıkarma yapıyor', 'Çıkarmışsın. Kaç tane dolu kabin olduğunu arıyoruz.'), n[0] * n[1], 'bölme yerine çarpma yapıyor', 'Bu kadar kabin çok fazla! Çocukları gruplara ayırıyoruz.'), ara: { m: `2 kabine kaç çocuk biner?`, c: 2 * n[1], son: 2 * n[1] === n[0] ? 'Herkes bindi! Kaç kabin oldu?' : `${n[0]} çocuğa varana kadar birer kabin ekle.` } }),
@@ -856,7 +857,7 @@ const REHBER = {
   'Toplam tek mi çift mi': (s, n) => ({ ara: { m: `${n[0]} + ${n[1]} kaç eder?`, c: n[0] + n[1], son: 'Şimdi bu kadar çocuk ikişerli dans etse, biri eşsiz kalır mı?' } })
 };
 function rehber(s) {
-  const n = (s.m.match(/\d+/g) || []).map(Number), f = REHBER[s.bec] || (/^\d+ ile çarpma$/.test(s.bec) ? () => rCarp(n[0], n[1]) : null), g = f ? f(s, n) : {};
+  const n = (s.m.match(/\d+/g) || []).map(Number), f = REHBER[s.bec] || (/^\d+ ile çarpma$/.test(s.bec) ? () => rCarp(n[0], n[1]) : null), g = s.reh ? { ara: s.reh.ara, yan: { ...s.reh.yan } } : f ? f(s, n) : {};
   if (g.yan) delete g.yan[s.c];
   return { yan: g.yan || {}, ara: g.ara || null };
 }
@@ -876,6 +877,126 @@ const EVDE = {
   saat1: 'Evde kollu bir saat varsa gün içinde üç kez saati sorun.', saat2: '“20 dakika sonra çıkıyoruz, saat kaç olacak?” gibi gerçek sorular sorun.', zaman: 'Takvimde birlikte sayın: Doğum gününe kaç hafta var?', uzunluk: 'Mezurayla kapıyı, masayı, kendi boyunu ölçsün; metre ve santimetre olarak söylesin.', kutle: 'Mutfakta paketlerin üstündeki gramları okutun, 1 kilogramı tamamlatın.', para: 'Bakkalda parayı o versin, para üstünü önceden tahmin etsin.',
   model: 'Kürdanları onarlı paketleyip bir sayı söyletin.', basamak: 'Bir araba plakasındaki rakamla “Bu onlar basamağında olsa kaç eder?” oynayın.', sirala: 'Üç fiyat etiketini küçükten büyüğe dizsin.', yakin: 'Fiyatları en yakın onluğa yuvarlayarak alışveriş tahmini yapın.', ritmik: 'İp atlarken altışar, yedişer saysın.', tekcift: 'Kapı numaralarında tek ve çift avına çıkın.', oruntu: 'Çatal, kaşık, çatal, kaşık gibi bir sıra kurun, devamını o getirsin.', tahmin: 'Bir avuç fasulyeyi önce tahmin etsin, sonra saysın.'
 };
+
+/* ---------- Gül Dedektifi: problemi okuma, resme çevirme, işlem seçme ----------
+   Kolaydan zora: poku > presim > pislem > ptop > pcarp > piki > pkar. Hikâyelerde önce küçük sayılar geçer.
+   Hikâye: [tür, metin, soru, aranan, başka iki şey, a nedir, a sorusu, işe yaramayan cümle, o cümlenin bilgisi] */
+const H = [
+  ['−', (a, b) => `Annem ${a} kurabiye pişirdi. ${b} tanesini yedik.`, 'Kaç kurabiye kaldı?', 'kalan kurabiyeler', ['yediğimiz kurabiyeler', 'pişen bütün kurabiyeler'], 'pişen kurabiyeler', 'Annem kaç kurabiye pişirdi?', 'Mutfakta 3 sandalye var.', 'mutfaktaki sandalyeler'],
+  ['−', (a, b) => `Dalda ${a} kuş vardı. ${b} kuş uçtu.`, 'Dalda kaç kuş kaldı?', 'dalda kalan kuşlar', ['uçan kuşlar', 'baştaki bütün kuşlar'], 'baştaki kuşlar', 'Başta dalda kaç kuş vardı?', 'Ağaç 4 metre boyunda.', 'ağacın boyu'],
+  ['−', (a, b) => `Ege’nin ${a} balonu vardı. ${b} balonu patladı.`, 'Kaç balonu kaldı?', 'kalan balonlar', ['patlayan balonlar', 'baştaki bütün balonlar'], 'baştaki balonlar', 'Ege’nin başta kaç balonu vardı?', 'Ege 8 yaşında.', 'Ege’nin yaşı'],
+  ['−', (a, b) => `Rafta ${a} kitap vardı. Çocuklar ${b} kitap ödünç aldı.`, 'Rafta kaç kitap kaldı?', 'rafta kalan kitaplar', ['ödünç alınan kitaplar', 'baştaki bütün kitaplar'], 'baştaki kitaplar', 'Başta rafta kaç kitap vardı?', 'Kütüphane saat 5’te kapanıyor.', 'kapanış saati'],
+  ['+', (a, b) => `Bahçede ${a} papatya vardı. ${b} papatya daha açtı.`, 'Bahçede kaç papatya oldu?', 'bütün papatyalar', ['baştaki papatyalar', 'yeni açan papatyalar'], 'baştaki papatyalar', 'Başta bahçede kaç papatya vardı?', 'Bahçede 2 ağaç var.', 'bahçedeki ağaçlar'],
+  ['+', (a, b) => `Otobüste ${a} yolcu vardı. Durakta ${b} yolcu daha bindi.`, 'Otobüste kaç yolcu oldu?', 'bütün yolcular', ['baştaki yolcular', 'durakta binen yolcular'], 'baştaki yolcular', 'Başta otobüste kaç yolcu vardı?', 'Otobüsün 6 tekerleği var.', 'otobüsün tekerlekleri'],
+  ['+', (a, b) => `Ela ${a} deniz kabuğu topladı. Kardeşi ${b} deniz kabuğu topladı.`, 'İkisinin toplam kaç deniz kabuğu var?', 'ikisinin bütün kabukları', ['Ela’nın kabukları', 'kardeşinin kabukları'], 'Ela’nın kabukları', 'Ela kaç deniz kabuğu topladı?', 'Kumsalda 5 şemsiye var.', 'kumsaldaki şemsiyeler'],
+  ['+', (a, b) => `Mert’in ${a} bilyesi vardı. Dedesi ${b} bilye daha verdi.`, 'Mert’in kaç bilyesi oldu?', 'bütün bilyeler', ['baştaki bilyeler', 'dedesinin verdiği bilyeler'], 'baştaki bilyeler', 'Mert’in başta kaç bilyesi vardı?', 'Dedesi 2 bardak çay içti.', 'dedesinin içtiği çay']
+];
+/* Küçük sayılı bir hikâye. a ile b hiç eşit olmaz, 2 ve 8 arası sayılar işe yaramayan bilgiyle karışmasın diye 9'dan başlar */
+const hik = tur => { const [t, metin, soru, ar, yan, bil, aSoru, bos, bosAd] = pick(tur ? H.filter(x => x[0] === tur) : H), a = t === '−' ? r(16, 30) : r(11, 20), b = t === '−' ? r(9, a - 5 > 9 ? a - 5 : 9) : pick([9, 10]);
+  return { t, a, b, c: t === '−' ? a - b : a + b, h: metin(a, b), soru, ar, yan, bil, aSoru, bos, bosAd, sema: V('sema', t === '−' ? [b, '?'] : [a, b], t === '−' ? a : '?') }; };
+const cogalir = x => x.t === '+';
+/* reh: { yan, ara } rehber.js'nin kullandığı yönlendirme, soruyla birlikte gelir */
+const NE = 'Aradığımız şeyi hangi cümle söyler?', NESEC = ['sayı yazan cümle', 'soru cümlesi'];
+Object.assign(sorular, {
+  poku: [
+    () => { const x = hik(); return { bec: 'Ne sorulduğunu bulma', m: `${x.h} ${x.soru}\nBu hikâyede neyi arıyoruz?`, tip: 'sec', sec: sec(x.ar, x.yan), c: x.ar, ip: 'Soru cümlesini bul ve bir daha oku.', ac: `Soru şu: “${x.soru}” Aradığımız: ${x.ar}.`,
+      reh: { yan: { [x.yan[0]]: ['soruyu değil, hikâyenin bir parçasını seçiyor', 'Bu, hikâyenin bir parçası. Soru başka bir şeyi merak ediyor.'], [x.yan[1]]: ['soruyu değil, hikâyenin bir parçasını seçiyor', 'Bu, hikâyenin bir parçası. Soru başka bir şeyi merak ediyor.'] }, ara: { m: NE, sec: NESEC, c: 'soru cümlesi', son: `“${x.soru}” Bu cümle neyi merak ediyor?` } } }; },
+    () => { const x = hik(); return { bec: 'Verilen bilgiyi bulma', m: `${x.h} ${x.soru}\nHikâyeye bak: ${x.aSoru}`, tip: 'yaz', c: x.a, ip: 'Cevap hikâyenin ilk cümlesinde yazıyor. Hesap yapman gerekmez.', ac: `İlk cümlede yazıyor: ${x.a}.`,
+      reh: { yan: { [x.b]: ['verilen iki sayıyı karıştırıyor', 'Bu sayı da hikâyede var, ama ikinci cümlede. Biz ilk cümleye bakıyoruz.'], [x.c]: ['bilgi sorulunca hesap yapıyor', 'Hesap yapmışsın, çok hızlısın! Ama bu sayı hikâyede zaten yazıyor.'] }, ara: { m: 'Cevap hangi cümlede yazıyor?', sec: ['ilk cümle', 'ikinci cümle'], c: 'ilk cümle', son: 'İlk cümleyi bir daha oku ve oradaki sayıyı yaz.' } } }; },
+    () => { const x = hik(); return { bec: 'Bilinen ile arananı ayırma', m: `${x.h} ${x.soru}\nHangisini zaten biliyoruz?`, tip: 'sec', sec: [x.bil, x.ar].sort(() => Math.random() - .5), c: x.bil, ip: 'Bildiğimiz şeyin sayısı hikâyede yazar.', ac: `Bildiğimiz: ${x.bil}, ${x.a} tane. Aradığımız: ${x.ar}.`,
+      reh: { yan: { [x.ar]: ['aranan ile bilineni karıştırıyor', 'Bunu daha bilmiyoruz. Dedektif Benek onu arıyor!'] }, ara: { m: 'Hikâyede bir şeyin sayısı yazıyorsa onu biliyor muyuz, arıyor muyuz?', sec: ['biliyoruz', 'arıyoruz'], c: 'biliyoruz', son: `${x.a} sayısı neyi anlatıyor?` } } }; },
+    () => { const x = hik(); return { bec: 'İşe yaramayan bilgiyi bulma', m: `${x.bos} ${x.h} ${x.soru}\nHangi bilgi işimize yaramaz?`, tip: 'sec', sec: sec(x.bosAd, [x.bil, x.t === '−' ? x.yan[0] : x.yan[1]]), c: x.bosAd, ip: 'Soruyu oku. Hangi bilgi olmasa da soruyu çözebilirdin?', ac: `Soruyu çözmek için bu bilgi gerekmez: ${x.bosAd}.`,
+      reh: { yan: { [x.bil]: ['gerekli bilgiyi gereksiz sanıyor', 'Bu bilgi bize lazım. O olmadan soruyu çözemeyiz.'] }, ara: { m: 'Dedektif önce neye bakar?', sec: ['soruya', 'en büyük sayıya'], c: 'soruya', son: `Soru: “${x.soru}” Hangi bilginin bununla hiç ilgisi yok?` } } }; }
+  ],
+  presim: [
+    () => { const x = hik(); return { bec: 'Resimdeki soru işaretini anlama', m: `${x.h} ${x.soru}\nResimde soru işareti neyi gösteriyor?`, gor: x.sema, tip: 'sec', sec: sec(x.ar, x.yan), c: x.ar, ip: 'Soru işareti hep aradığımız şeydir.', ac: `Soru işareti: ${x.ar}.`,
+      reh: { yan: { [x.yan[0]]: ['resimde aranan yeri karıştırıyor', 'Onun sayısı resimde yazıyor. Soru işareti bilmediğimiz şey.'], [x.yan[1]]: ['resimde aranan yeri karıştırıyor', 'Onun sayısı resimde yazıyor. Soru işareti bilmediğimiz şey.'] }, ara: { m: 'Soru işareti bildiğimiz şey mi, aradığımız şey mi?', sec: ['bildiğimiz', 'aradığımız'], c: 'aradığımız', son: `Soruyu oku: “${x.soru}”` } } }; },
+    () => { const x = hik(), c = cogalir(x) ? '?' : String(x.a); return { bec: 'Bütünü bulma', m: `${x.h} ${x.soru}\nResmini çizsek alttaki bütün kutusuna ne yazarız?`, tip: 'sec', sec: shuffle(cogalir(x) ? ['?', String(x.a), String(x.b)] : [String(x.a), String(x.b), '?']), c, ip: 'Bütün, parçaların hepsi bir aradayken olandır.', ipGor: x.sema, ac: cogalir(x) ? 'Parçaları biliyoruz, bütünü arıyoruz. Alta soru işareti koyarız.' : `Baştaki sayı bütündür. Alta ${x.a} yazarız.`, kayit: `${x.h} ${x.soru} Bütün hangisi?`,
+      reh: { yan: { [x.b]: ['parçayı bütün sanıyor', `${x.b} yalnızca bir parça. Hepsi bir aradayken kaç taneydi?`] }, ara: { m: 'Hikâyede ne oluyor?', sec: ['parçalar birleşiyor', 'bütünden bir parça gidiyor'], c: cogalir(x) ? 'parçalar birleşiyor' : 'bütünden bir parça gidiyor', son: cogalir(x) ? 'Birleşince ne olduğunu daha bilmiyoruz.' : 'Parça gitmeden önce kaç taneydi? İşte bütün o.' } } }; },
+    () => { const x = hik(), g = hik(cogalir(x) ? '−' : '+'), z = H.find(y => y[2] === g.soru), c = `${x.h} ${x.soru}`, d = `${z[1](x.a, x.b)} ${z[2]}`;
+      return { bec: 'Resme uygun hikâyeyi seçme', m: 'Bu resim hangi hikâyeyi anlatıyor?', gor: x.sema, tip: 'sec', sec: shuffle([c, d]), c, ip: cogalir(x) ? 'İki parça belli, bütün soruluyor. Parçalar birleşiyor.' : 'Bütün belli, bir parça soruluyor. Bütünden bir şey gitmiş.', ac: cogalir(x) ? `${x.a} ile ${x.b} birleşiyor.` : `${x.a} taneden ${x.b} tanesi gidiyor.`, kayit: cogalir(x) ? `Parçalar ${x.a} ve ${x.b}, bütün soruluyor. Hangi hikâye?` : `Bütün ${x.a}, bir parça ${x.b}. Hangi hikâye?`,
+        reh: { yan: { [d]: ['birleşme ile ayrılmayı karıştırıyor', 'Sayılar aynı, ama olay başka. Soru işareti üstte mi, altta mı?'] }, ara: { m: 'Resimde soru işareti nerede?', sec: ['üstte, parçada', 'altta, bütünde'], c: cogalir(x) ? 'altta, bütünde' : 'üstte, parçada', son: cogalir(x) ? 'Bütün soruluyorsa parçalar birleşiyor demektir.' : 'Parça soruluyorsa bütünden bir şey gitmiş demektir.' } } }; },
+    () => { const x = hik(); return { bec: 'Resimden sonucu bulma', m: cogalir(x) ? 'İki parça birleşti. Soru işareti yerine kaç gelir?' : 'Bütünden bir parça ayrıldı. Soru işareti yerine kaç gelir?', gor: x.sema, tip: 'yaz', c: x.c, ip: cogalir(x) ? 'Bütünü bulmak için parçaları topla.' : 'Kalan parçayı bulmak için bütünden öbür parçayı çıkar.', ac: `${x.a} ${x.t} ${x.b} = ${x.c}.`, kayit: cogalir(x) ? `${x.a} ile ${x.b} birleşti. Bütün kaç?` : `Bütün ${x.a}, bir parça ${x.b}. Öbür parça kaç?`,
+      reh: { yan: { [cogalir(x) ? x.a - x.b : x.a + x.b]: ['resimde ters işlem yapıyor', cogalir(x) ? 'Bütün, parçalardan büyük olmalı.' : 'Parça, bütünden küçük olmalı.'] }, ara: { m: 'Soru işareti bütün mü, parça mı?', sec: ['bütün', 'parça'], c: cogalir(x) ? 'bütün' : 'parça', son: cogalir(x) ? `Bütün: ${x.a} + ${x.b}.` : `Parça: ${x.a} − ${x.b}.` } } }; }
+  ],
+  pislem: [
+    () => { let x; do x = hik(); while (x.h.startsWith('Ela')); /* o hikâyede baştan sona değişen bir sayı yok */ const c = cogalir(x) ? 'çoğaldı' : 'azaldı'; return { bec: 'Çoğaldı mı, azaldı mı', m: `${x.h}\nBaştaki sayı çoğaldı mı, azaldı mı?`, tip: 'sec', sec: ['çoğaldı', 'azaldı'], c, ip: 'Hikâyeyi gözünde canlandır. Bir şey geldi mi, gitti mi?', ipGor: x.sema, ac: cogalir(x) ? 'Yenisi eklendi, çoğaldı.' : 'Bir bölümü gitti, azaldı.',
+      reh: { ara: { m: 'İkinci cümlede ne oldu?', sec: ['bir şey eklendi', 'bir şey gitti'], c: cogalir(x) ? 'bir şey eklendi' : 'bir şey gitti', son: cogalir(x) ? 'Eklenince ne olur?' : 'Gidince ne olur?' } } }; },
+    () => { const x = hik(); return { bec: 'Toplama mı, çıkarma mı', m: `${x.h} ${x.soru}\nHangi işlemi yaparız?`, tip: 'sec', sec: [`${x.a} + ${x.b}`, `${x.a} − ${x.b}`], c: `${x.a} ${x.t} ${x.b}`, ip: 'Çoğalırsa topla, azalırsa çıkar.', ipGor: x.sema, ac: cogalir(x) ? 'Çoğaldı, toplarız.' : 'Azaldı, çıkarırız.',
+      reh: { ara: yon('Sonunda çoğaldı mı, azaldı mı?', cogalir(x), cogalir(x) ? 'Çoğalınca toplarız.' : 'Azalınca çıkarırız.') } }; },
+    () => { const x = hik(); return { bec: 'Küçük sayılı problem çözme', m: `${x.h} ${x.soru}`, tip: 'yaz', c: x.c, ip: cogalir(x) ? 'Çoğalıyor. Parçaları birleştir.' : 'Azalıyor. Bütünden gideni çıkar.', ipGor: x.sema, ac: `${x.a} ${x.t} ${x.b} = ${x.c}.`,
+      reh: { yan: { [cogalir(x) ? x.a - x.b : x.a + x.b]: ['toplama ile çıkarmayı karıştırıyor', cogalir(x) ? 'Bu sayı baştakinden az. Hikâyede ise çoğaldı.' : 'Bu sayı baştakinden çok. Hikâyede ise azaldı.'] }, ara: yon('Hikâyede çoğaldı mı, azaldı mı?', cogalir(x), `İşlemin: ${x.a} ${x.t} ${x.b}.`) } }; },
+    () => { const [ad1, ad2, ad2n] = pick([['Ece’nin', 'Can’ın', 'Can’ın'], ['Defne’nin', 'Kaan’ın', 'Kaan’ın']]), es = pick(['çıkartması', 'boncuğu', 'kalemi']), b = r(6, 14), f = r(2, 9), a = b + f, az = r(0, 1); return { bec: 'Kaç fazla, kaç eksik', m: `${ad1} ${a}, ${ad2} ${b} ${es} var. ${az ? `${ad2n} kaç eksik` : `${ad1} kaç fazla`} ${es} var?`, tip: 'yaz', c: f, ip: `“Kaç ${az ? 'eksik' : 'fazla'}?” aradaki farkı sorar. Büyükten küçüğü çıkar.`, ipGor: V('sema', [b, '?'], a), ac: `${a} − ${b} = ${f}.`,
+      reh: { yan: { [a + b]: ['“kaç fazla, kaç eksik” sorusunda topluyor', 'İkisini toplamışsın. Soru aradaki farkı soruyor.'], [az ? b : a]: ['farkı değil, verilen sayıyı yazıyor', 'Bu sayı hikâyede yazıyor. Biz aradaki farkı arıyoruz.'] }, ara: { m: 'Aradaki farkı nasıl buluruz?', sec: ['çıkararak', 'toplayarak'], c: 'çıkararak', son: `${a} − ${b} işlemini yap.` } } }; }
+  ],
+  pkar: [
+    () => { const [t, m] = pick([
+        ['+', (a, b) => `Kantinden ${a} liraya tost, ${b} liraya ayran aldık. Toplam kaç lira ödedik?`], ['−', (a, b) => `Cüzdanda ${a} lira vardı. ${b} liraya defter aldık. Kaç lira kaldı?`],
+        ['+', (a, b) => `Bugün ${a}, dün ${b} sayfa kitap okudum. İki günde kaç sayfa okudum?`], ['−', (a, b) => `Kitap ${a} sayfa. ${b} sayfasını okudum. Okuyacağım kaç sayfa kaldı?`],
+        ['−', (a, b) => `Bahçede ${a} ağaç var. ${b} tanesi limon ağacı, gerisi portakal ağacı. Kaç portakal ağacı var?`]]), a = r(40, 95), b = r(12, 35), c = t === '+' ? a + b : a - b;
+      return { bec: 'Karışık: topla ya da çıkar', m: m(a, b), tip: 'yaz', c, ip: 'Bütünü mü arıyoruz, bir parçayı mı?', ipGor: V('sema', t === '+' ? [a, b] : [b, '?'], t === '+' ? '?' : a), ac: `${a} ${t} ${b} = ${c}.`,
+        reh: { yan: { [t === '+' ? a - b : a + b]: ['toplama ile çıkarmayı karıştırıyor', 'Sayıları doğru buldun! Bu kez öbür işlem gerekiyor.'] }, ara: { m: 'Bütünü mü arıyoruz, bir parçayı mı?', sec: ['bütünü', 'bir parçayı'], c: t === '+' ? 'bütünü' : 'bir parçayı', son: t === '+' ? 'Bütün için parçaları topla.' : 'Parça için bütünden bildiğin parçayı çıkar.' } } }; },
+    () => { const b = pick([2, 3, 4, 5]), k = r(2, 6), n = b * k, t = r(0, 1), [cm, bm] = pick([
+        [`${k} masanın her birinde ${b} çocuk oturuyor. Kaç çocuk var?`, `${n} çocuk ${b} takıma eşit ayrılıyor. Her takımda kaç çocuk olur?`], [`${k} kavanozun her birinde ${b} balık var. Kaç balık var?`, `${n} balığı ${b} kavanoza eşit koyuyoruz. Her kavanozda kaç balık olur?`], [`${k} gün boyunca her gün ${b} bardak süt içtim. Kaç bardak içtim?`, `${n} cevizi ${b} sincaba eşit paylaştırıyoruz. Her sincaba kaç ceviz düşer?`]]);
+      return { bec: 'Karışık: çarp ya da paylaştır', m: t ? cm : bm, tip: 'yaz', c: t ? n : k, ip: t ? 'Eşit gruplar birleşiyor. Çarp.' : `Eşit paylaştırıyoruz. ${b} ile neyi çarparsak ${n} eder?`, ipGor: V('sira', t ? k : b, t ? b : k), ac: t ? `${k} × ${b} = ${n}.` : `${n} ÷ ${b} = ${k}.`,
+        reh: { yan: t ? { [k + b]: ['çarpma yerine toplama yapıyor', `${k} ile ${b} sayısını toplamışsın. Oysa ${k} tane ${b} var.`] } : { [n - b]: ['bölme yerine çıkarma yapıyor', 'Çıkarmışsın. Oysa eşit paylaştırıyoruz.'], [n * b]: ['bölme yerine çarpma yapıyor', 'Çok fazla oldu! Paylaşınca her birine daha az düşer.'] }, ara: { m: 'Burada ne oluyor?', sec: ['eşit gruplar birleşiyor', 'eşit paylaştırılıyor'], c: t ? 'eşit gruplar birleşiyor' : 'eşit paylaştırılıyor', son: t ? `${k} tane ${b} topla ya da çarp.` : 'Herkese sırayla birer tane dağıt.' } } }; },
+    () => { const a = r(2, 5), b = r(3, 6), t = a * b, art = r(0, 1), d = art ? r(2, 9) : r(1, Math.min(9, t - 1)), c = art ? t + d : t - d, m = art
+        ? pick([`${a} poşetin her birinde ${b} elma var. Sepette de ${d} elma var. Hepsi kaç elma?`, `${a} sayfaya ${b}’şer çıkartma yapıştırdım, ${d} çıkartmam da çantamda. Kaç çıkartmam var?`.replace(/sayfaya (\d)’şer çıkartma/, 'sayfanın her birine $1 çıkartma')]) : pick([`${a} kutunun her birinde ${b} yumurta var. ${d} yumurta kırıldı. Kaç sağlam yumurta kaldı?`, `${a} vazonun her birinde ${b} gül var. ${d} gül soldu. Kaç taze gül kaldı?`]);
+      return { bec: 'Karışık: iki adım', m, tip: 'yaz', c, ip: `Önce ${a} × ${b}. Sonra ${d} ${art ? 'ekle' : 'çıkar'}.`, ipGor: V('sira', a, b), ac: `${a} × ${b} = ${t}. ${t} ${art ? '+' : '−'} ${d} = ${c}.`,
+        reh: { yan: { [t]: ['ikinci adımı unutuyor', `İlk adımı buldun, harika! Bir de ${d} var, onu unutma.`], [art ? a + b + d : t + d]: art ? ['bütün sayıları topluyor', 'Hepsini toplamışsın. Önce eşit grupları bul.'] : ['çıkarma gereken yerde topluyor', 'İlk adım tamam! İkinci adımda çoğalıyor mu, azalıyor mu?'] }, ara: { m: `Önce ilk adım: ${a} × ${b} kaç eder?`, c: t, son: `${t} oldu. Şimdi ${d} ${art ? 'ekle' : 'çıkar'}.` } } }; },
+    () => { const x = hik(), dogru = r(0, 1), yanlis = cogalir(x) ? x.a - x.b : x.a + x.b, v = dogru ? x.c : yanlis, c = dogru ? 'Evet, olabilir' : 'Hayır, olamaz'; return { bec: 'Cevabı yoklama', m: `${x.h} ${x.soru}\nBenek “${v}” buldu. Bu cevap olabilir mi?`, tip: 'sec', sec: ['Evet, olabilir', 'Hayır, olamaz'], c, ip: `Sonuç baştaki ${x.a} sayısından büyük mü, küçük mü olmalı?`, ipGor: x.sema, ac: cogalir(x) ? `Çoğaldı, sonuç ${x.a} sayısından büyük olmalı. Doğrusu ${x.c}.` : `Azaldı, sonuç ${x.a} sayısından küçük olmalı. Doğrusu ${x.c}.`,
+      reh: { yan: { [dogru ? 'Hayır, olamaz' : 'Evet, olabilir']: ['bulunan cevabı yoklamıyor', 'Benek’in sayısını hikâyenin başındaki sayıyla karşılaştır.'] }, ara: { m: `Sonuç ${x.a} sayısından büyük mü olmalı, küçük mü?`, sec: ['büyük', 'küçük'], c: cogalir(x) ? 'büyük' : 'küçük', son: `Benek ${v} demiş. Uyuyor mu?` } } }; }
+  ]
+});
+const PROBLEM = {
+  poku: { id: 'poku', ad: 'Problemi okuyalım', simge: '?', adimlar: [
+    { b: 'Dedektif Benek iş başında', y: 'Problem, içinde gizem olan küçük bir hikâyedir. Dedektif hemen hesaba koşmaz. Hikâyeyi iki kez okur, sonra iki şey sorar: Ne biliyorum? Neyi arıyorum?', gor: V('sepet', 1, 5) },
+    { b: 'Ne biliyorum?', y: '“Dalda 12 kuş vardı. 5 kuş uçtu. Kaç kuş kaldı?” Hikâyede yazan sayılar bildiklerimizdir: Başta 12 kuş vardı, 5 kuş uçtu.', gor: V('dizi', [12, 5]) },
+    { b: 'Neyi arıyorum?', y: 'Soru cümlesinin sonunda soru işareti olur. “Kaç kuş kaldı?” Demek ki dalda kalan kuşları arıyoruz. İşte gizem bu!', gor: V('dizi', [12, 5, '?']) },
+    { b: 'Şaşırtan ipucu', y: '“Ağaç 4 metre boyunda. Dalda 12 kuş vardı. 5 kuş uçtu. Kaç kuş kaldı?” Ağacın boyu işimize yarar mı? Hayır! Dedektif onu bir kenara bırakır.', gor: V('dizi', [12, 5, '?']) }],
+    kolay: [
+      { b: 'Çok küçük bir hikâye', y: 'Masada 5 papatya vardı. 2 tanesini anneme verdim. Kaç papatya kaldı? Önce hikâyeyi kendi sözlerinle anlat.', gor: V('sepet', 1, 5) },
+      { b: 'Sayıları bul', y: 'Hikâyede 5 var: masadaki papatyalar. Bir de 2 var: anneme verdiklerim. Bunları biliyoruz.', gor: V('dizi', [5, 2]) },
+      { b: 'Soruyu bul', y: '“Kaç papatya kaldı?” Soru işareti burada. Aradığımız, masada kalan papatyalar.', gor: V('dizi', [5, 2, '?']) }] },
+  presim: { id: 'presim', ad: 'Hikâyeyi resme çevirelim', simge: '▭', adimlar: [
+    { b: 'Dedektifin çizimi', y: 'Hikâyeyi kutularla çizeriz. Üstte parçalar, altta bütün durur. Bilmediğimiz yere soru işareti koyarız.', gor: V('sema', [8, 4], 12) },
+    { b: 'Parçalar birleşince', y: 'Vazoda 8 gül vardı, 4 gül daha koyduk. Kaç gül oldu? Parçalar 8 ve 4. Bütünü bilmiyoruz, soru işareti alta gider.', gor: V('sema', [8, 4], '?') },
+    { b: 'Bir parça gidince', y: 'Dalda 12 kuş vardı, 5 kuş uçtu. Kaç kuş kaldı? Bütün 12, alta yazılır. Uçan 5 bir parça. Kalan parça soru işareti.', gor: V('sema', [5, '?'], 12) },
+    { b: 'Resim yolu gösterir', y: 'Soru işareti altta ise bütünü arıyoruz: topla. Soru işareti üstte ise bir parçayı arıyoruz: çıkar.', gor: [V('sema', [8, 4], '?'), V('sema', [5, '?'], 12)] }],
+    kolay: [
+      { b: 'Papatyalarla başlayalım', y: '2 papatya ve 3 papatya. Yan yana gelince 5 papatya. 2 ve 3 parça, 5 ise bütün.', gor: V('sepet', 1, 5) },
+      { b: 'Kutulara koyalım', y: 'Parçalar üstte: 2 ve 3. Bütün altta: 5. Bütün hep en büyük olandır.', gor: V('sema', [2, 3], 5) },
+      { b: 'Biri saklanırsa', y: 'Bütün 5, bir parça 2. Öbür parça saklanmış! 5 − 2 = 3. Buldun!', gor: V('sema', [2, '?'], 5) }] },
+  pislem: { id: 'pislem', ad: 'Çoğaldı mı, azaldı mı?', simge: '↑ ↓', adimlar: [
+    { b: 'Hikâyeyi gözünde canlandır', y: 'Gözlerini kapat ve hikâyeyi film gibi izle. Bir şey geldi mi, gitti mi? İşlemi sana bu söyler.', gor: V('sepet', 1, 6) },
+    { b: 'Geldiyse topla', y: 'Otobüste 14 yolcu vardı, 6 yolcu bindi. Çoğaldı! 14 + 6 = 20 yolcu oldu.', gor: V('sema', [14, 6], 20) },
+    { b: 'Gittiyse çıkar', y: 'Otobüste 20 yolcu vardı, 6 yolcu indi. Azaldı! 20 − 6 = 14 yolcu kaldı.', gor: V('sema', [6, 14], 20) },
+    { b: 'Kaç fazla, kaç eksik?', y: 'Ece’nin 12, Can’ın 9 kalemi var. Kimse kalem alıp vermiyor, yalnızca karşılaştırıyoruz. Aradaki fark: 12 − 9 = 3.', gor: V('sema', [9, 3], 12) }],
+    kolay: [
+      { b: 'Parmaklarınla oyna', y: 'Üç parmağını kaldır. İki tane daha kaldır. Çoğaldı! 3 + 2 = 5.', gor: V('sema', [3, 2], 5) },
+      { b: 'Şimdi indir', y: 'Beş parmağın havada. İkisini indir. Azaldı! 5 − 2 = 3.', gor: V('sema', [2, 3], 5) }] },
+  pkar: { id: 'pkar', ad: 'Usta dedektif', simge: '★ ?', adimlar: [
+    { b: 'Dört adımda her gizem', y: 'Usta dedektif hep aynı yolu izler: Oku. Çiz. Çöz. Yokla. Hangi problem gelirse gelsin!', gor: V('dizi', [1, 2, 3, 4]) },
+    { b: 'Hangi işlem?', y: 'Birleşiyorsa topla. Bir parça gidiyorsa çıkar. Eşit gruplar varsa çarp. Eşit paylaşıyorsak böl.', gor: V('dizi', ['+', '−', '×', '÷']) },
+    { b: 'Cevabını yokla', y: '20 kurabiyeden 6 tanesini yedik, 26 kurabiye kaldı. Olur mu hiç? Yiyince azalır! Cevabı bulunca hikâyeye dön ve bir daha bak.', gor: V('sema', [6, 14], 20) }],
+    kolay: [
+      { b: 'Önce anlat', y: 'Problemi bir oyuncağına kendi sözlerinle anlat. Anlatabiliyorsan yarısını çözdün bile!', gor: V('sepet', 2, 4) },
+      { b: 'Sonra çiz', y: 'Eşit gruplar varsa vazolar çiz: 2 vazoda 4’er papatya, 2 × 4 = 8. Birleşen parçalar varsa kutular çiz.', gor: V('sepet', 2, 4) },
+      { b: 'En son yokla', y: 'Sonuç hikâyeye uyuyor mu? Çoğaldıysa sayı büyümeli, azaldıysa küçülmeli.', gor: V('sema', [2, 3], 5) }] }
+};
+Object.values(PROBLEM).forEach(k => { k.uret = sorular[k.id]; });
+{ const b = BOLUMLER.find(x => x.id === 'problem'), i = TUM.indexOf(b.konular[0]), [ptop, pcarp, piki] = b.konular, P = PROBLEM;
+  b.konular.splice(0, 3, P.poku, P.presim, P.pislem, ptop, pcarp, piki, P.pkar); TUM.splice(i, 3, ...b.konular); }
+Object.assign(OZET, {
+  poku: ['Hikâyeyi iki kez oku.', 'Ne biliyorum? Sayılar hikâyede yazar.', 'Neyi arıyorum? Soru cümlesine bak.'],
+  presim: ['Parçalar üstte, bütün altta.', 'Bilmediğin yere soru işareti koy.', 'Bütünü arıyorsan topla, parçayı arıyorsan çıkar.'],
+  pislem: ['Geldiyse çoğalır: topla.', 'Gittiyse azalır: çıkar.', '“Kaç fazla, kaç eksik?” farkı sorar: çıkar.'],
+  pkar: ['Oku, çiz, çöz, yokla.', 'Eşit gruplarda çarp, eşit paylaşmada böl.', 'Sonuç hikâyeye uyuyor mu, bir daha bak.']
+});
+Object.assign(EVDE, {
+  poku: 'Ders kitabından bir problem okuyun, çözdürmeyin. Yalnızca “Ne biliyoruz? Neyi arıyoruz?” diye sorun.', presim: 'Problemi kâğıda iki parça kutu ve altına bir bütün kutusu olarak çizdirin, bilinmeyen yere soru işareti koysun.',
+  pislem: 'Sofradan bir şey alıp ekleyin: “Çoğaldı mı, azaldı mı? Hangi işlem?” diye sorun.', pkar: 'Sayıları siz verin, problemi o kursun ve size sorsun. Cevabınızı da o yoklasın.'
+});
 
 /* ---------- İngilizce içerik ----------
    Temalar MEB 3. sınıf İngilizce programının altı temasını izler; ilk bölüm ısınmadır.
@@ -974,7 +1095,7 @@ const bolumu = id => BOL.find(b => b.konular.some(k => k.id === id));
 const konuBul = id => TUM.find(k => k.id === id) || INGTUM.find(k => k.id === id);
 function acikMi(id) {
   const l = bolumu(id).konular, i = l.findIndex(k => k.id === id);
-  return i === 0 || !!veri.gecti[l[i - 1].id] || !!veri.gecti[id] || !!veri.acik[id];
+  return i === 0 || !!veri.gecti[l[i - 1].id] || !!veri.gecti[id] || !!veri.acik[id] || !!veri.okudu[id] || veri.gecmis.some(t => t.konu === id); /* bir kez açılan konu, araya yeni konu eklense de açık kalır */
 }
 const siradaki = (l = tumL()) => l.find(k => acikMi(k.id) && !veri.gecti[k.id]);
 const app = document.getElementById('app');
@@ -1237,7 +1358,9 @@ document.addEventListener('submit', o => { o.preventDefault(); const f = o.targe
 /* ---------- Bugünkü dersimiz ----------
    Dersi uygulama yönetir: ısınma, konu, birlikte çözme, kendi başına, İngilizce, kapanış.
    veri.ogr: bec (beceri hafızası, kutu ve gelecek gün), ders (süren ders), dersler (biten ve yarım kalan derslerin notu) */
-const MUFREDAT = ['grup', 'topcarp', 'c2510', 'yarim', 'ptop', 'c34', 'saat1', 'birim', 'pcarp', 'c67', 'uzunluk', 'saat2', 'pay', 'c89', 'piki', 'ckar', 'zaman', 'kutle', 'para', 'model', 'basamak', 'sirala', 'ritmik', 'yakin', 'tekcift', 'oruntu', 'tahmin'];
+/* Okulda şu an işlenen konu ve onun için gerekenler. Bitene kadar günlük dersi bunlar yönetir; boş bırakılırsa MUFREDAT sırası geçerlidir. */
+const ONCELIK = ['poku', 'presim', 'pislem', 'ptop', 'grup', 'topcarp', 'pcarp', 'c2510', 'piki', 'pkar'];
+const MUFREDAT = [...ONCELIK, 'yarim', 'c34', 'saat1', 'birim', 'c67', 'uzunluk', 'saat2', 'pay', 'c89', 'ckar', 'zaman', 'kutle', 'para', 'model', 'basamak', 'sirala', 'ritmik', 'yakin', 'tekcift', 'oruntu', 'tahmin'];
 const BADI = { isinma: 'Isınma', konu: 'Konu', birlikte: 'Birlikte', test: 'Sıra sende', antrenman: 'Özel çalışma', ingkart: 'İngilizce', ingsoru: 'İngilizce', ingtest: 'İngilizce', kapanis: 'Kapanış' };
 const gunSec = l => l[bugun() % l.length];
 
@@ -1265,9 +1388,9 @@ function isinmaSorulari(n, haric) {
   const yeni = l.map(([a]) => { const i = a.indexOf('|'); return konuBul(a.slice(0, i)) && soruBec(a.slice(0, i), a.slice(i + 1), gor); }).filter(Boolean);
   return [...eski, ...yeni].slice(0, n);
 }
-/* Bugünün konusu: başlanmış ama bitmemiş konu önce gelir, yoksa müfredattaki sıradaki konu */
+/* Bugünün konusu: önce öncelikli konular. Başlanmış ama bitmemiş problem konusu öne geçer, yoksa sıradaki konu gelir. */
 function konuSec() {
-  const l = MUFREDAT.filter(id => !veri.gecti[id] && acikMi(id)), son = veri.gecmis.findLast(t => l.includes(t.konu));
+  const hep = MUFREDAT.filter(id => !veri.gecti[id] && acikMi(id)), on = hep.filter(id => ONCELIK.includes(id)), l = on.length ? on : hep, son = veri.gecmis.findLast(t => l.includes(t.konu) && (!on.length || bolumu(t.konu).id === 'problem'));
   return son ? son.konu : l[0] || null;
 }
 const ingKonu = () => INGTUM.find(k => acikMi(k.id) && !veri.gecti[k.id]) || null;
@@ -1441,7 +1564,7 @@ Object.assign(IS, {
 
 /* ---------- Aile hesabı ve eşitleme ----------
    Yalnızca web sürümünde ve BULUT ayarı varsa çalışır. Kayıt önce cihaza yazılır, buluta sonra gider; internet yoksa uygulama aynen sürer.
-   Çocuğun adı, anne baba şifresi, ses ve sekme seçimi cihazda kalır, buluta gitmez.
+   Çocuğun adı, anne baba şifresi, takıldığı sorular, ses ve sekme seçimi cihazda kalır, buluta gitmez.
    Firestore belgesi 1 MB'ı geçemediği için testler ay ay ayrı belgededir: "ana" ve "t-2026-12" gibi. */
 const HESAP = 'papatya-hesap-1';
 const KIMLIK_URL = BULUT && (BULUT.deneme ? `http://${BULUT.deneme.kimlik}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com');
@@ -1478,7 +1601,7 @@ async function jetonAl() {
 const ayAdi = z => { const d = new Date(z); return `t-${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
 const duzMetin = x => JSON.stringify(x, (k, d) => d && typeof d === 'object' && !Array.isArray(d) ? Object.fromEntries(Object.entries(d).sort(([a], [b]) => a < b ? -1 : 1)) : d); /* alan sırası hep aynı, gereksiz yazma olmaz */
 function parcala(v) {
-  const { ad, pin, sekme, ses, gecmis, ...ana } = v, p = { ana: duzMetin(ana) }, ay = {};
+  const { ad, pin, sekme, ses, tekrar, gecmis, ...ana } = v, p = { ana: duzMetin(ana) }, ay = {};
   gecmis.forEach(t => (ay[ayAdi(t.zaman)] ??= []).push(t));
   for (const a in ay) p[a] = duzMetin(ay[a]);
   return p;
@@ -1500,7 +1623,7 @@ function birlestir(yer, uzak) {
   return {
     ...yeni, ad: yer.ad, pin: yer.pin, sekme: yer.sekme, ses: yer.ses,
     gecti: { ...eski.gecti, ...yeni.gecti }, acik: { ...eski.acik, ...yeni.acik },
-    gecmis: bir(yeni.gecmis, eski.gecmis), antrenman: bir(yeni.antrenman, eski.antrenman, x => [x.zaman, x.konu, x.bec].join('|')),
+    tekrar: yer.tekrar, gecmis: bir(yeni.gecmis, eski.gecmis), antrenman: bir(yeni.antrenman, eski.antrenman, x => [x.zaman, x.konu, x.bec].join('|')),
     ing: { kel: { ...eski.ing.kel, ...yeni.ing.kel }, konus, tekrar: bir(yeni.ing.tekrar, eski.ing.tekrar).slice(-60) },
     ogr: { bec: { ...eski.ogr.bec, ...yeni.ogr.bec }, ders, dersler, kuruldu: yer.ogr.kuruldu || uzak.ogr.kuruldu }
   };

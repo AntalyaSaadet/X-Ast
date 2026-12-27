@@ -27,7 +27,7 @@ input:not([type=range]):not([type=file]){border:2px solid #9bb28d;border-radius:
 .yol li{display:grid}.yol button{background:#fff;border:0;border-radius:20px;padding:14px 10px;display:grid;justify-items:center;align-content:start;gap:4px;line-height:1.3}
 .yol button:not(:disabled):hover{box-shadow:0 0 0 3px var(--gul)}.yol button:disabled{background:#f1f6ec;cursor:default;color:var(--soluk)}.yol span{font-weight:700;font-size:17px}.yol small{color:var(--soluk);font-size:14px}
 .gul{width:60px}.gul .sap{fill:var(--yaprak);stroke:var(--yaprak);stroke-width:3}.gul .t1{fill:var(--gul)}.gul .t2{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round}.gul .t0{fill:#a9c79a}.gul.tohum .sap{fill:#a9c79a;stroke:#a9c79a}
-footer{text-align:center;margin-top:8px}.uyari{background:#fff3cc;border-radius:14px;padding:12px 16px}
+footer{text-align:center;margin-top:8px}.uyari{background:#fff3cc;border-radius:14px;padding:12px 16px}.bagla{margin:14px 0}.bagla p{margin:6px 0 10px}.esit{text-align:center;margin:10px 0;font-size:.9rem}
 .noktacik{display:flex;gap:7px;justify-content:center}.noktacik i{width:13px;height:13px;border-radius:50%;background:#bcd3ae}.noktacik .dolu{background:var(--kirmizi)}.noktacik .simdi{background:#fff;box-shadow:inset 0 0 0 4px var(--kirmizi)}
 .ders{display:grid;gap:20px}.anlat{display:flex;gap:16px;align-items:flex-start}.anlat p{margin:6px 0 10px;font-size:20px;max-width:34em}
 .gorsel{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:center;background:var(--acik);border-radius:18px;padding:18px 12px}
@@ -1115,9 +1115,9 @@ const sekmeler = () => `<div class="sekmeler" role="group" aria-label="Ders seç
 const geriD = '<button class="ikincil kucuk" data-is="ana">Bahçeye dön</button>';
 const EKRAN = {
   ana() {
-    if (!veri.ad) return `<section class="kart karsila">${benek('buyuk')}<h1 tabindex="-1">Merhaba! Ben Benek.</h1><p>Bu bahçede birlikte uçacağız, papatyaları sayacağız ve gülleri açtıracağız. Senin adın ne?</p><form data-form="ad"><label for="ad">Adın</label><input id="ad" name="ad" maxlength="20" autocomplete="off" required><button class="ana">Bahçeye gir</button></form>${BULUT && !hesap ? '<button class="ikincil" data-is="hesapAc">Anne baba girişi</button>' : BULUT ? '<button class="ikincil" data-is="ebeveyn">Anne baba alanı</button>' : ''}</section>`;
+    if (!veri.ad) return `<section class="kart karsila">${benek('buyuk')}<h1 tabindex="-1">Merhaba! Ben Benek.</h1><p>${veri.gecmis.length ? 'Bahçen bu cihaza geldi, güllerin seni bekliyor. Kaldığın yerden devam edeceğiz. Senin adın ne?' : 'Bu bahçede birlikte uçacağız, papatyaları sayacağız ve gülleri açtıracağız. Senin adın ne?'}</p><form data-form="ad"><label for="ad">Adın</label><input id="ad" name="ad" maxlength="20" autocomplete="off" required><button class="ana">Bahçeye gir</button></form>${BULUT && hesap ? '<button class="ikincil" data-is="ebeveyn">Anne baba alanı</button>' : ''}</section>${hesapUyari()}`;
     const ing = ingMi(), n = BOL.flatMap(b => b.konular).filter(k => veri.gecti[k.id]).length, saat = new Date().getDate();
-    return `<header class="bahce">${benek()}<div><h1 tabindex="-1">Hoş geldin ${esc(veri.ad)}!</h1><p>${HITAP[saat % 3]}, ${n === 0 ? 'ilk gülünü açtırmaya hazır mısın?' : n === TUM.length + INGTUM.length ? 'bahçendeki bütün güller açtı!' : `bahçende ${n} gül açtı!`}</p>${gunKart()}</div></header><details class="serbest" ${serbestAcik ? 'open' : ''}><summary>Serbest çalışma<small>Konuyu kendin seç</small></summary>${sekmeler()}${ing ? ingAna() : ''}` +
+    return `<header class="bahce">${benek()}<div><h1 tabindex="-1">Hoş geldin ${esc(veri.ad)}!</h1><p>${HITAP[saat % 3]}, ${n === 0 ? 'ilk gülünü açtırmaya hazır mısın?' : n === TUM.length + INGTUM.length ? 'bahçendeki bütün güller açtı!' : `bahçende ${n} gül açtı!`}</p>${gunKart()}</div></header>${hesapUyari()}<details class="serbest" ${serbestAcik ? 'open' : ''}><summary>Serbest çalışma<small>Konuyu kendin seç</small></summary>${sekmeler()}${ing ? ingAna() : ''}` +
       bolL().map(b => `<section class="bolum"><h2>${b.ad} <small>${b.konu}</small></h2><ol class="yol">${b.konular.map(k => { const g = veri.gecti[k.id], a = acikMi(k.id);
         return `<li><button data-is="konu" data-id="${k.id}" ${a ? '' : 'disabled'}>${gul(g ? 'acmis' : a ? 'tomurcuk' : 'tohum')}<span>${k.ad}</span><small>${g ? 'Gülün açtı' : a ? 'Seni bekliyor' : 'Önceki gülü açtır'}</small></button></li>`; }).join('')}</ol></section>`).join('') +
       `</details>${kayitSorunu ? '<p class="uyari">Bu tarayıcı ilerlemeyi kaydedemiyor. Gizli pencerede açtıysanız normal pencerede açın.</p>' : ''}<footer><button class="ikincil kucuk" data-is="ebeveyn">Anne baba alanı</button></footer>`;
@@ -1292,8 +1292,8 @@ const bugunBitti = () => veri.ogr.dersler.some(d => d.bitti && gunNo(d.zaman) ==
 function dersBasla() {
   let d = surenDers();
   if (!d) {
-    d = { gun: bugun(), b: -1, plan: dersPlani() }; veri.ogr.ders = d;
-    veri.ogr.dersler = [...veri.ogr.dersler, { zaman: Date.now(), sure: 0, bitti: false, konu: d.plan.find(p => p.t === 'test')?.id || null, isinma: null, test: null, ozel: null, ing: null, yeni: [], zor: [] }].slice(-120); kaydet();
+    const id = Date.now(); d = { gun: bugun(), id, b: -1, plan: dersPlani() }; veri.ogr.ders = d;
+    veri.ogr.dersler = [...veri.ogr.dersler, { id, zaman: id, sure: 0, bitti: false, konu: d.plan.find(p => p.t === 'test')?.id || null, isinma: null, test: null, ozel: null, ing: null, yeni: [], zor: [] }].slice(-120); kaydet();
   }
   if (d.b < 0) git({ ad: 'selam', gun: 'selam', bas: Date.now() }); else bolumAc();
 }
@@ -1317,7 +1317,7 @@ function bolumAc() {
     if (!l.length) return bolumIleri(); return ingGit(soruEkran({ gun: 'ingsoru', ing: 'gun' }, l));
   }
   if (p.t === 'ingtest') { ingTestAc(p.id); ekran.gun = 'ingtest'; ciz_(); return; }
-  const n = notum(); if (!n.bitti) { n.bitti = true; n.zaman = Date.now(); kaydet(); } git({ ad: 'kapanis', gun: 'kapanis' });
+  const n = notum(); if (!n.bitti) { n.id ??= n.zaman; n.bitti = true; n.zaman = Date.now(); kaydet(); } git({ ad: 'kapanis', gun: 'kapanis' });
 }
 /* Isınma, birlikte, özel çalışma ve İngilizce sorularının sonu */
 function gunSoruBitti() {
@@ -1412,11 +1412,27 @@ function ogrYedek(j) {
   const v = { bec: {}, ders: null, dersler: [], kuruldu: !!j?.kuruldu }, sy = x => Math.max(0, Math.floor(Number(x)) || 0), on = x => x ? { d: sy(x.d), n: sy(x.n) } : null, mt = x => String(x || '').slice(0, 80);
   if (!j || typeof j !== 'object') return v;
   for (const a in j.bec || {}) { const i = a.indexOf('|'), k = konuBul(a.slice(0, i)); if (k && k.ders !== 'ing') v.bec[a.slice(0, 120)] = { k: Math.min(6, sy(j.bec[a]?.k)), g: sy(j.bec[a]?.g) }; }
-  if (Array.isArray(j.dersler)) v.dersler = j.dersler.slice(-120).map(n => ({ zaman: sy(n.zaman), sure: sy(n.sure), bitti: !!n.bitti, konu: konuBul(n.konu) ? n.konu : null, isinma: on(n.isinma), test: n.test ? { ...on(n.test), gecti: !!n.test.gecti } : null, ozel: n.ozel ? { konu: konuBul(n.ozel.konu) ? n.ozel.konu : null, bec: mt(n.ozel.bec), ...on(n.ozel) } : null, ing: on(n.ing), yeni: (Array.isArray(n.yeni) ? n.yeni : []).filter(e => Object.hasOwn(KEL, e)), zor: (Array.isArray(n.zor) ? n.zor : []).filter(z => konuBul(z?.konu)).map(z => ({ konu: z.konu, bec: mt(z.bec), yt: mt(z.yt), n: sy(z.n) })) }));
+  if (Array.isArray(j.dersler)) v.dersler = j.dersler.slice(-120).map(n => ({ id: sy(n.id ?? n.zaman), zaman: sy(n.zaman), sure: sy(n.sure), bitti: !!n.bitti, konu: konuBul(n.konu) ? n.konu : null, isinma: on(n.isinma), test: n.test ? { ...on(n.test), gecti: !!n.test.gecti } : null, ozel: n.ozel ? { konu: konuBul(n.ozel.konu) ? n.ozel.konu : null, bec: mt(n.ozel.bec), ...on(n.ozel) } : null, ing: on(n.ing), yeni: (Array.isArray(n.yeni) ? n.yeni : []).filter(e => Object.hasOwn(KEL, e)), zor: (Array.isArray(n.zor) ? n.zor : []).filter(z => konuBul(z?.konu)).map(z => ({ konu: z.konu, bec: mt(z.bec), yt: mt(z.yt), n: sy(z.n) })) }));
+  v.ders = dersYedek(j.ders);
   return v;
 }
+/* Yarım kalan ders başka cihazda sürdürülebilir. Bölümlerinden biri bile tanınmazsa ders alınmaz. */
+function dersYedek(d) {
+  if (!d || !Array.isArray(d.plan) || !Number.isInteger(d.b) || d.b < -1 || d.b >= d.plan.length || d.plan.at(-1)?.t !== 'kapanis') return null;
+  const plan = d.plan.map(p => {
+    if (!p || !Object.hasOwn(BADI, p.t)) return null;
+    const o = { t: p.t }, id = ['konu', 'birlikte', 'antrenman', 'test', 'ingkart', 'ingtest'].includes(p.t);
+    if (id) { if (!konuBul(p.id)) return null; o.id = p.id; }
+    if (p.t === 'isinma') o.n = Math.min(6, Math.max(1, Number(p.n) || 3));
+    if (p.t === 'konu') o.hatirla = !!p.hatirla;
+    if (p.t === 'antrenman') o.bec = String(p.bec || '').slice(0, 80);
+    if (p.t === 'ingkart' || p.t === 'ingsoru') { o.kel = (Array.isArray(p.kel) ? p.kel : []).filter(e => Object.hasOwn(KEL, e)); if (p.t === 'ingkart' && !o.kel.length) return null; }
+    return o;
+  });
+  return plan.includes(null) ? null : { gun: Number(d.gun) || 0, ...(d.id ? { id: Number(d.id) || 0 } : {}), b: d.b, plan };
+}
 Object.assign(IS, {
-  gunDers: () => dersBasla(), gunIleri: () => bolumIleri(),
+  gunDers: async () => { await sonHaliAl(); dersBasla(); }, gunIleri: () => bolumIleri(),
   gunBitir: () => { veri.ogr.ders = null; kaydet(); git({ ad: 'ana' }); },
   ses: () => { veri.ses = veri.ses === false; kaydet(); if (veri.ses === false) sus(); const b = document.querySelector('[data-is=ses]'); if (b) b.textContent = veri.ses === false ? 'Sesi aç' : 'Sesi kapat'; if (veri.ses !== false) otoSoyle(); },
   sesDene: () => soyle('Merhaba! Ben Benek. 3 × 4 = 12.'),
@@ -1425,7 +1441,7 @@ Object.assign(IS, {
 
 /* ---------- Aile hesabı ve eşitleme ----------
    Yalnızca web sürümünde ve BULUT ayarı varsa çalışır. Kayıt önce cihaza yazılır, buluta sonra gider; internet yoksa uygulama aynen sürer.
-   Çocuğun adı, anne baba şifresi, yarım kalan ders, ses ve sekme seçimi cihazda kalır, buluta gitmez.
+   Çocuğun adı, anne baba şifresi, ses ve sekme seçimi cihazda kalır, buluta gitmez.
    Firestore belgesi 1 MB'ı geçemediği için testler ay ay ayrı belgededir: "ana" ve "t-2026-12" gibi. */
 const HESAP = 'papatya-hesap-1';
 const KIMLIK_URL = BULUT && (BULUT.deneme ? `http://${BULUT.deneme.kimlik}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com');
@@ -1462,7 +1478,7 @@ async function jetonAl() {
 const ayAdi = z => { const d = new Date(z); return `t-${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
 const duzMetin = x => JSON.stringify(x, (k, d) => d && typeof d === 'object' && !Array.isArray(d) ? Object.fromEntries(Object.entries(d).sort(([a], [b]) => a < b ? -1 : 1)) : d); /* alan sırası hep aynı, gereksiz yazma olmaz */
 function parcala(v) {
-  const { ad, pin, sekme, ses, gecmis, ...ana } = v, p = { ana: duzMetin({ ...ana, ogr: { ...ana.ogr, ders: null } }) }, ay = {};
+  const { ad, pin, sekme, ses, gecmis, ...ana } = v, p = { ana: duzMetin(ana) }, ay = {};
   gecmis.forEach(t => (ay[ayAdi(t.zaman)] ??= []).push(t));
   for (const a in ay) p[a] = duzMetin(ay[a]);
   return p;
@@ -1478,17 +1494,30 @@ function birlestir(yer, uzak) {
   const [yeni, eski] = yer.son >= uzak.son ? [yer, uzak] : [uzak, yer];
   const bir = (a, b, k = x => x.zaman + '|' + (x.konu || '')) => { const m = new Map(); [...b, ...a].forEach(x => m.set(k(x), x)); return [...m.values()].sort((x, y) => x.zaman - y.zaman); };
   const konus = { ...eski.ing.konus }; for (const g in yeni.ing.konus) konus[g] = Math.max(konus[g] || 0, yeni.ing.konus[g]);
-  const dm = new Map(); [...eski.ogr.dersler, ...yeni.ogr.dersler].forEach(d => { const o = dm.get(d.zaman); if (!o || !o.bitti || d.bitti) dm.set(d.zaman, d); });
-  /* Süren dersin notu hep sonda durur (notum bunu bekler) */
-  const suren = yer.ogr.ders?.gun === bugun() ? yer.ogr.dersler.at(-1)?.zaman : null;
-  const dersler = [...dm.values()].sort((a, b) => (a.zaman === suren) - (b.zaman === suren) || a.zaman - b.zaman).slice(-120);
+  const no = d => d.id ?? d.zaman, dm = new Map();
+  [...eski.ogr.dersler, ...yeni.ogr.dersler].forEach(d => { const o = dm.get(no(d)); if (!o || d.bitti || (!o.bitti && d.sure >= o.sure)) dm.set(no(d), d); });
+  const { ders, dersler } = dersSec(yer, uzak, dm, no);
   return {
     ...yeni, ad: yer.ad, pin: yer.pin, sekme: yer.sekme, ses: yer.ses,
     gecti: { ...eski.gecti, ...yeni.gecti }, acik: { ...eski.acik, ...yeni.acik },
     gecmis: bir(yeni.gecmis, eski.gecmis), antrenman: bir(yeni.antrenman, eski.antrenman, x => [x.zaman, x.konu, x.bec].join('|')),
     ing: { kel: { ...eski.ing.kel, ...yeni.ing.kel }, konus, tekrar: bir(yeni.ing.tekrar, eski.ing.tekrar).slice(-60) },
-    ogr: { bec: { ...eski.ogr.bec, ...yeni.ogr.bec }, ders: yer.ogr.ders, dersler, kuruldu: yer.ogr.kuruldu || uzak.ogr.kuruldu }
+    ogr: { bec: { ...eski.ogr.bec, ...yeni.ogr.bec }, ders, dersler, kuruldu: yer.ogr.kuruldu || uzak.ogr.kuruldu }
   };
+}
+
+/* Hangi yarım ders sürecek? Bu cihazda ders açıksa o. Değilse daha ileride olanı.
+   Bugünün dersi bir cihazda bittiyse öteki cihazda açılıp hiç soru çözülmeden kalan ders bırakılır. */
+function dersSec(yer, uzak, dm, no) {
+  const bos = n => !n.bitti && !n.isinma && !n.test && !n.ozel && !n.ing && !n.zor.length;
+  const aday = v => { const d = v.ogr.ders, son = v.ogr.dersler.at(-1), i = d?.id ?? (son && no(son)), n = dm.get(i); return d?.gun === bugun() && n && !n.bitti ? { d, n, i } : null; };
+  const a = aday(yer), b = aday(uzak), bitti = [...dm.values()].some(n => n.bitti && gunNo(n.zaman) === bugun());
+  let s = null;
+  if (ekran.gun) { const son = yer.ogr.dersler.at(-1); s = yer.ogr.ders && son ? { d: yer.ogr.ders, i: no(son) } : null; }
+  else s = [a, b].filter(x => x && !(bitti && bos(x.n))).sort((x, y) => y.d.b - x.d.b)[0] || null;
+  /* Süren dersin notu hep sonda durur (notum bunu bekler) */
+  const dersler = [...dm].filter(([i, n]) => i === s?.i || !bos(n)).sort((x, y) => (x[0] === s?.i) - (y[0] === s?.i) || x[1].zaman - y[1].zaman).map(x => x[1]).slice(-120);
+  return { ders: s ? s.d : null, dersler };
 }
 
 async function belgeleriAl(id) {
@@ -1500,9 +1529,15 @@ async function belgeleriAl(id) {
   } while (sayfa);
   return { p, surum };
 }
-async function esitle() {
-  if (!BULUT || !hesap) return;
-  if (esitSuruyor) { esitGerek = true; return; }
+let esitSoz = null;
+function esitle() {
+  if (!BULUT || !hesap) return Promise.resolve();
+  if (esitSuruyor) { esitGerek = true; return esitSoz; }
+  return esitSoz = esitYap();
+}
+/* Derse başlamadan önce öteki cihazdaki son hâl alınır; bağlantı yavaşsa en çok 4 saniye beklenir */
+const sonHaliAl = () => !BULUT || !hesap || Date.now() - sonEsit < 20e3 ? null : Promise.race([esitle(), new Promise(r => setTimeout(r, 4000))]);
+async function esitYap() {
   clearTimeout(esitSaat); esitSaat = null; esitSuruyor = true; esitGerek = false;
   const h = hesap.uid;
   try {
@@ -1511,7 +1546,7 @@ async function esitle() {
       if (hesap?.uid !== h) return;
       if (uzak) {
         const once = JSON.stringify(veri); veri = birlestir(veri, uzak); depola();
-        if (once !== JSON.stringify(veri) && ekran.ad === 'ana') ciz_();
+        if (once !== JSON.stringify(veri) && ekran.ad === 'ana' && document.activeElement?.id !== 'ad') ciz_();
       }
       const yeni = parcala(veri), degisen = Object.keys(yeni).filter(a => yeni[a] !== p[a]);
       if (!degisen.length) break;
@@ -1529,7 +1564,10 @@ async function esitle() {
 function esitPlanla() { if (!BULUT || !hesap) return; clearTimeout(esitSaat); esitSaat = setTimeout(esitle, 3000); }
 
 const hesapMetni = () => esitDurum || (sonEsit ? `Son eşitleme: ${new Date(sonEsit).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : 'Eşitleniyor…');
-function hesapDurumu() { const d = document.getElementById('esitDurum'); if (d) { if (hesap) d.textContent = hesapMetni(); else if (ekran.ad === 'ebeveyn') ciz_(); } }
+function hesapDurumu() { const d = document.getElementById('esitDurum'); if (d) { if (hesap) d.textContent = (ekran.ad === 'ana' ? 'Ortak ilerleme açık. ' : '') + hesapMetni(); else if (['ebeveyn', 'ana'].includes(ekran.ad)) ciz_(); } }
+/* Ana ekranda ve ad sorulurken görünür: bu cihaz ortak ilerlemeye bağlı mı? */
+const hesapUyari = () => !BULUT ? '' : hesap ? `<p class="esit" role="status" id="esitDurum">Ortak ilerleme açık. ${hesapMetni()}</p>`
+  : `<section class="uyari bagla"><b>Bu cihaz aile hesabına bağlı değil</b><p>Burada yapılan dersler öteki telefonda görünmez, öteki telefondaki güller de buraya gelmez. Bir büyüğün bir kez giriş yapması yeterli.</p>${esitDurum ? `<p>${esitDurum}</p>` : ''}<button class="ikincil" data-is="hesapAc">Anne baba girişi</button></section>`;
 const hesapFormu = () => `<form data-form="hesap"><label for="eposta">E-posta</label><input id="eposta" name="eposta" type="email" autocomplete="username" required><label for="parola">Parola</label><input id="parola" name="parola" type="password" autocomplete="current-password" required><button class="ana">Giriş yap</button></form><p class="durum" role="status" id="esitDurum">${esitDurum}</p>`;
 const hesapBolumu = () => !BULUT ? '' : `<section class="kart"><h2>Aile hesabı</h2>${hesap
   ? `<p>Bu cihaz aile hesabına bağlı. İlerleme bağlı bütün cihazlarda ortaktır.</p><div class="dugmeler sola"><button class="ikincil" data-is="esitle">Şimdi eşitle</button><button class="ikincil" data-is="hesapCik">Bu cihazın bağlantısını kes</button></div><p class="durum" role="status" id="esitDurum">${hesapMetni()}</p>`
@@ -1551,6 +1589,7 @@ if (BULUT) {
     git({ ad: ekran.ad === 'hesap' ? 'pin' : ekran.ad });
   });
   addEventListener('online', esitle);
+  setInterval(() => { if (!document.hidden && ['ana', 'ebeveyn'].includes(ekran.ad) && Date.now() - sonEsit > 60e3) esitle(); }, 30e3);
   setTimeout(esitle); /* açılışta, bütün dosyalar yüklendikten sonra */
   document.addEventListener('visibilitychange', () => { if (document.hidden ? esitSaat : Date.now() - sonEsit > 30e3) esitle(); });
 }

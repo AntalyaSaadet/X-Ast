@@ -103,6 +103,7 @@ h2 small{font-weight:400;font-size:17px;color:var(--soluk);margin-left:6px}
 .soz{display:grid;gap:8px;font-size:21px;max-width:30em}.geri .soru-o{font-weight:700;font-size:21px;margin:10px 0}.geri .secenek button{background:#fff}
 .notlar h3{font-size:18px;margin:16px 0 4px;color:#8c2350}.notlar ul{padding-left:1.2em}.notlar .not{margin-top:2px}
 .soru-b h2,.soru-o{white-space:pre-line}
+.ds-k{margin:14px 0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="papatya" viewBox="0 0 40 40"><g fill="#fff" stroke="#b7a9ad" stroke-width="1"><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(0 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(45 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(90 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(135 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(180 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(225 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(270 20 20)"/><ellipse cx="20" cy="8.5" rx="5" ry="8" transform="rotate(315 20 20)"/></g><circle cx="20" cy="20" r="6.5" fill="#ffc933" stroke="#c78d00"/></symbol></svg>
 <main id="app"></main><script>
@@ -1062,7 +1063,7 @@ const SES = {"Well done!":"//NExAANillgDAIfpR8B//wkU9oNPIMtz97/kXd3GACByONDC4OEC
 /* ---------- Kayıt ----------
    Bütün okuma ve yazma buradan geçer. Aile hesabıyla eşitleme bulut.js içindedir. veri.son: son değişikliğin zamanı. */
 const ANAHTAR = 'papatya-matematik-1';
-const bos = () => ({ surum: 1, son: 0, ad: '', pin: '', gecti: {}, ust: {}, acik: {}, kolay: {}, gecmis: [], tekrar: [], antrenman: [], okudu: {}, ses: true, ogr: { bec: {}, ders: null, dersler: [], kuruldu: false }, sekme: 'mat', ing: { kel: {}, konus: {}, tekrar: [] } });
+const bos = () => ({ surum: 1, son: 0, ad: '', pin: '', gecti: {}, ust: {}, acik: {}, kolay: {}, gecmis: [], tekrar: [], antrenman: [], okudu: {}, dusun: [], ses: true, ogr: { bec: {}, ders: null, dersler: [], kuruldu: false }, sekme: 'mat', ing: { kel: {}, konus: {}, tekrar: [] } });
 let kayitSorunu = false;
 let veri = bos();
 try { const j = localStorage.getItem(ANAHTAR); if (j) veri = { ...bos(), ...JSON.parse(j) }; } catch { kayitSorunu = true; }
@@ -1238,7 +1239,7 @@ const EKRAN = {
   ana() {
     if (!veri.ad) return `<section class="kart karsila">${benek('buyuk')}<h1 tabindex="-1">Merhaba! Ben Benek.</h1><p>${veri.gecmis.length ? 'Bahçen bu cihaza geldi, güllerin seni bekliyor. Kaldığın yerden devam edeceğiz. Senin adın ne?' : 'Bu bahçede birlikte uçacağız, papatyaları sayacağız ve gülleri açtıracağız. Senin adın ne?'}</p><form data-form="ad"><label for="ad">Adın</label><input id="ad" name="ad" maxlength="20" autocomplete="off" required><button class="ana">Bahçeye gir</button></form>${BULUT && hesap ? '<button class="ikincil" data-is="ebeveyn">Anne baba alanı</button>' : ''}</section>${hesapUyari()}`;
     const ing = ingMi(), n = BOL.flatMap(b => b.konular).filter(k => veri.gecti[k.id]).length, saat = new Date().getDate();
-    return `<header class="bahce">${benek()}<div><h1 tabindex="-1">Hoş geldin ${esc(veri.ad)}!</h1><p>${HITAP[saat % 3]}, ${n === 0 ? 'ilk gülünü açtırmaya hazır mısın?' : n === TUM.length + INGTUM.length ? 'bahçendeki bütün güller açtı!' : `bahçende ${n} gül açtı!`}</p>${gunKart()}</div></header>${hesapUyari()}<details class="serbest" ${serbestAcik ? 'open' : ''}><summary>Serbest çalışma<small>Konuyu kendin seç</small></summary>${sekmeler()}${ing ? ingAna() : ''}` +
+    return `<header class="bahce">${benek()}<div><h1 tabindex="-1">Hoş geldin ${esc(veri.ad)}!</h1><p>${HITAP[saat % 3]}, ${n === 0 ? 'ilk gülünü açtırmaya hazır mısın?' : n === TUM.length + INGTUM.length ? 'bahçendeki bütün güller açtı!' : `bahçende ${n} gül açtı!`}</p>${gunKart()}</div></header>${dsKart()}${hesapUyari()}<details class="serbest" ${serbestAcik ? 'open' : ''}><summary>Serbest çalışma<small>Konuyu kendin seç</small></summary>${sekmeler()}${ing ? ingAna() : ''}` +
       bolL().map(b => `<section class="bolum"><h2>${b.ad} <small>${b.konu}</small></h2><ol class="yol">${b.konular.map(k => { const g = veri.gecti[k.id], a = acikMi(k.id);
         return `<li><button data-is="konu" data-id="${k.id}" ${a ? '' : 'disabled'}>${gul(g ? 'acmis' : a ? 'tomurcuk' : 'tohum')}<span>${k.ad}</span><small>${g ? 'Gülün açtı' : a ? 'Seni bekliyor' : 'Önceki gülü açtır'}</small></button></li>`; }).join('')}</ol></section>`).join('') +
       `</details>${kayitSorunu ? '<p class="uyari">Bu tarayıcı ilerlemeyi kaydedemiyor. Gizli pencerede açtıysanız normal pencerede açın.</p>' : ''}<footer><button class="ikincil kucuk" data-is="ebeveyn">Anne baba alanı</button></footer>`;
@@ -1298,7 +1299,7 @@ const EKRAN = {
     const oran = yap.length ? yap.reduce((a, k) => { const t = sonTest(k.id); return a + t.puan / t.toplam; }, 0) / yap.length : null;
     const b = beceriler(), zor = b.filter(x => x.d / x.n < .7).sort((x, y) => x.d / x.n - y.d / y.n).slice(0, 5), iyi = b.filter(x => x.d / x.n >= .9).sort((x, y) => y.n - x.n).slice(0, 4);
     const sr = x => `<li><b>${x.bec}</b><span>${konuBul(x.konu).ad}: ${x.n} sorudan ${x.d} doğru</span></li>`;
-    return ust(`${esc(veri.ad || 'Çocuğunuz')} nasıl gidiyor?`, geriD) + ogretmenNotu() + sekmeler() + (oran === null ? '<section class="kart"><p>Henüz test yapılmadı. İlk mini testten sonra seviye ve cevaplar burada görünecek.</p></section>' :
+    return ust(`${esc(veri.ad || 'Çocuğunuz')} nasıl gidiyor?`, geriD) + ogretmenNotu() + dsEbeveyn() + sekmeler() + (oran === null ? '<section class="kart"><p>Henüz test yapılmadı. İlk mini testten sonra seviye ve cevaplar burada görünecek.</p></section>' :
       `<section class="kart ozet"><div><small>Genel seviye</small><b class="sev ${seviye(oran)[1]}">${seviye(oran)[0]}</b></div><div><small>Son testlerde ilk denemede doğru</small><b>%${Math.round(oran * 100)}</b></div><div><small>Tamamlanan konu</small><b>${n} / ${tumL().length}</b></div></section>
       <section class="kart ikili"><div><h2>Birlikte bakılacaklar</h2>${zor.length ? `<ul class="bec">${zor.map(sr).join('')}</ul>` : '<p>Şu an öne çıkan bir zorluk yok.</p>'}</div><div><h2>Güçlü olduğu yerler</h2>${iyi.length ? `<ul class="bec">${iyi.map(sr).join('')}</ul>` : '<p>Birkaç testten sonra burada görünecek.</p>'}</div></section>`) +
       (ingMi() ? ingEbeveyn() : '') + (veri.antrenman.some(x => buDers(x)) ? `<section class="kart"><h2>Uygulama ne yaptı?</h2><p>${ingMi() ? 'Takıldığı kelimeyi aynı testte başka biçimde bir daha sordu. Ardından o kelimeyi yeniden anlattı, söyletti ve kısa bir antrenman verdi. Kelime ertesi gün tekrara da gelir.' : 'Takıldığı yeri yanlışlarından buldu, hemen ardından o beceriye özel, resimli 4 soruluk antrenman verdi.'}</p><div class="tasir"><table><thead><tr><th>Zor gelen</th><th>Antrenman</th><th>Önce</th><th>Sonra</th><th>Sonuç</th></tr></thead><tbody>${destekler().map(x => { const q = destekSonuc(x); return `<tr><td>${x.ilk.bec}<br><small>${konuBul(x.ilk.konu).ad}</small></td><td>${x.adet} kez, son ${x.son.d}/${x.son.n}</td><td>${yuzde(x.ilk.once)}</td><td>${yuzde(x.sonra)}</td><td><span class="sev ${q[1]}">${q[0]}</span></td></tr>`; }).join('')}</tbody></table></div><p class="not">Önce ve sonra, testlerde o beceriyi ilk denemede doğru yapma oranıdır.</p></section>` : '') +
@@ -1321,7 +1322,7 @@ function yedekOku(j) {
     s: t.s.map(x => soruOku(t.konu, x)) }));
   const sy = x => ({ n: Number(x?.n) || 0, d: Number(x?.d) || 0 });
   v.antrenman = (Array.isArray(j.antrenman) ? j.antrenman : []).filter(a => bil(a.konu)).map(a => ({ konu: a.konu, bec: sorularinBecerisi(0, a.bec), zaman: Number(a.zaman) || 0, once: sy(a.once), ...sy(a) }));
-  v.sekme = j.sekme === 'ing' ? 'ing' : 'mat'; v.ing = ingYedek(j.ing); v.ogr = ogrYedek(j.ogr); v.ses = j.ses !== false; v.son = Math.min(Number(j.son) || 0, Date.now());
+  v.sekme = j.sekme === 'ing' ? 'ing' : 'mat'; v.ing = ingYedek(j.ing); v.ogr = ogrYedek(j.ogr); v.ses = j.ses !== false; v.dusun = dusunYedek(j.dusun); v.son = Math.min(Number(j.son) || 0, Date.now());
   return v;
 }
 const soruOku = (konu, x) => ({ m: String(x.m), bec: sorularinBecerisi(konu, x.bec), ...(typeof x.tur === 'string' && Object.hasOwn(TUR, x.tur) ? { tur: x.tur } : {}), c: String(x.c), v: String(x.v), ok: !!x.ok, ...(x.yt ? { yt: String(x.yt).slice(0, 80) } : {}), ac: String(x.ac) });
@@ -1562,6 +1563,98 @@ Object.assign(IS, {
   ara: d => araCevap(rehber(ekran.l[ekran.i]).ara.sec[d.i])
 });
 
+/* ---------- Benek'le düşünme saati ----------
+   Çocuklar için felsefe (P4C) yönteminden esinlenen, haftada bir gelen bölüm: hikâye, ilk düşünce, karşı soru, başka bir bakış, çocuğun kendi sorusu.
+   Doğru cevap ve puan yoktur, hiçbir gülü açmaz ya da kapatmaz. veri.dusun: { id, zaman, sec, son } listesi; söylenen soru kaydedilmez.
+   sec: [cevap, ona sorulan karşı soru]; y: hikâyenin değişen hâli; a: akşam sorulacak soru; e: ebeveyne ipucu */
+const DUSUN = [
+  { id: 'iyilik', ad: 'Gizli iyilik', k: 'iyilik', h: 'Benek yolda devrilmiş bir saksı gördü. Onu kaldırdı, toprağını düzeltti. Etrafta kimse yoktu. Karınca sonradan duydu ve şaşırdı: “Kimse görmediyse neden yaptın ki?”',
+    s: 'Kimsenin görmediği bir iyilik de iyilik midir?', sec: [['Evet, yine iyiliktir', 'Peki Benek bunu kimseye anlatmasa içi neden sevinir?'], ['Birisi görürse daha güzel olur', 'Yalnızca görülsün diye yapılan iyilik de aynı mıdır?'], ['Emin değilim', 'Sen birine gizlice yardım etsen içinden ne geçerdi?']],
+    y: 'Benek birden hatırladı: Saksıyı sabah uçarken kendisi devirmişti! Şimdi kaldırması iyilik mi, yoksa yapması gereken bir iş mi?', a: 'Bugün kimsenin fark etmediği bir iyilik gördün mü?', e: 'Önce siz fark edilmeyen bir iyiliği anlatın. “İyi biri” demek ne demek, birlikte örnek arayın.' },
+  { id: 'hata', ad: 'Eğri dikilen çiçek', k: 'hata yapmak', h: 'Benek çiçekleri dümdüz dikmek istedi. Biri eğri oldu. Benek, “Mahvettim!” diye üzüldü. Ertesi sabah eğri çiçeğin altında minik bir salyangoz gölgede uyuyordu.',
+    s: 'Hiç hata yapmasak daha iyi olur muydu?', sec: [['Evet, daha iyi olurdu', 'Yeni bir şeyi ilk denemede kusursuz yapmak mümkün mü?'], ['Hayır, hatalar da işe yarar', 'Bir hata ne zaman işe yarar?'], ['Hatasına göre değişir', 'Hangi hata bize bir şey öğretir?']],
+    y: 'Ya Benek yanlış yapmaktan korkup hiç çiçek dikmeseydi, bahçe nasıl olurdu?', a: 'Hata yapıp da bir şey öğrendiğin bir gün oldu mu?', e: 'Bugün yaptığınız küçük bir hatayı gülerek anlatın. Matematikte takıldığında bu hikâyeyi hatırlatabilirsiniz.' },
+  { id: 'paylas', ad: 'Son kurabiye', k: 'paylaşmak', h: 'Tabakta tek kurabiye kaldı. Benek onu çok istiyordu. Karınca da istiyordu ama sesini çıkarmadı. Benek kurabiyeyi ikiye böldü. Kendi parçası küçülmüştü, ama ikisi birlikte güldü.',
+    s: 'Paylaşınca bir şey azalır mı, çoğalır mı?', sec: [['Azalır, çünkü bölünür', 'Kurabiye azaldı. Peki azalmayan bir şey oldu mu?'], ['Çoğalır', 'Çoğalan ne? Elinle tutabilir misin?'], ['İkisi birden olur', 'Hangi şeyler paylaşınca azalır, hangileri çoğalır?']],
+    y: 'Ya Benek paylaşmak istemeseydi ama annesi “Paylaşacaksın!” deseydi? O da paylaşmak sayılır mıydı?', a: 'Paylaşınca hiç azalmayan üç şey bulalım.', e: 'Oyuncağını paylaşmak istemediği bir anı suçlamadan konuşun: “O zaman ne hissetmiştin?”' },
+  { id: 'sukur', ad: 'Yağmurlu piknik', k: 'şükür', h: 'Benek günlerdir pikniği bekliyordu. Tam sofrayı kurdular, yağmur başladı! Benek somurttu. Yanındaki papatya ise yapraklarını açtı: “Oh, ne çok susamıştım. Teşekkürler!” dedi.',
+    s: 'Aynı yağmur hem üzücü hem güzel olabilir mi?', sec: [['Evet, olabilir', 'Yağmur aynı yağmur. Peki değişen ne?'], ['Hayır, piknik bozuldu', 'Papatyanın yerinde olsan ne derdin?'], ['Sonradan güzelleşebilir', 'Benek o gün teşekkür edecek bir şey bulabilir mi?']],
+    y: 'Benek eve dönünce sıcak çorbasını içti. “Çorba her gün var, buna da teşekkür edilir mi?” diye düşündü. Sen ne dersin?', a: 'Her gün yanımızda olduğu için unuttuğumuz güzel şey ne?', e: 'Akşam herkes teşekkür ettiği küçük bir şeyi söylesin. Üzüldüğü şeyi de dinleyin; şükretmek üzülmeyi yasaklamak değildir.' },
+  { id: 'farkli', ad: 'İki ressam', k: 'farklı düşünmek', h: 'Benek ile Kelebek aynı bulutu çizdi. Benek’in bulutu bir gemiydi, Kelebek’inki bir ayı. Kelebek, “Yanlış çizmişsin, o bir ayı!” dedi. Benek buluta bir daha baktı.',
+    s: 'İki kişi farklı düşünürse ikisi de haklı olabilir mi?', sec: [['Evet, ikisi de haklı olabilir', 'Peki biri “2 + 2 = 5” derse o da haklı olur mu?'], ['Hayır, biri yanılıyordur', 'Bulutun gerçekten ne olduğuna kim karar verir?'], ['Konusuna göre değişir', 'Hangi konularda tek cevap vardır, hangilerinde çok cevap?']],
+    y: 'Sonra Arı geldi: “Ben yalnızca bulut görüyorum.” dedi. Üç arkadaş, üç cevap! Şimdi ne düşünüyorsun?', a: 'Evde kimin en sevdiği yemek farklı? Neden aynı şeyi sevmiyoruz?', e: '“Sen neden böyle düşündün?” deyip sonuna kadar dinleyin. Farklı düşündüğünüzü söylerken “Ben başka türlü görüyorum, çünkü...” diye başlayın.' },
+  { id: 'empati', ad: 'Sessiz cırcır böceği', k: 'merhamet', h: 'Cırcır böceği her akşam şarkı söylerdi. O akşam sustu. Arı, “Ne güzel, sessizlik!” dedi. Kelebek, “Bize küstü galiba.” dedi. Benek ise gidip yanına oturdu.',
+    s: 'Birinin ne hissettiğini sormadan bilebilir miyiz?', sec: [['Evet, yüzünden anlarız', 'Arı ile Kelebek de baktı ama farklı şey düşündü. Neden?'], ['Hayır, sormak gerekir', 'Ya anlatmak istemezse ona nasıl destek oluruz?'], ['Bazen bilebiliriz', 'Sen üzgünken seni kim hemen anlar? Nasıl anlar?']],
+    y: 'Cırcır böceğinin kemanı kırılmış. Benek keman yapmayı bilmiyor. Yine de ona yardım edebilir mi?', a: 'Sen üzgünken en çok ne iyi gelir?', e: 'Çözüm vermeden önce “Yanında oturmamı mı istersin, yardım etmemi mi?” diye sorun.' },
+  { id: 'affet', ad: 'Yırtılan resim', k: 'affetmek', h: 'Kelebek koşarken Benek’in resmine bastı, resim yırtıldı. Kelebek “Özür dilerim.” dedi. Benek “Tamam.” dedi, ama içi hâlâ biraz üzgündü.',
+    s: 'Birini affedince üzüntü hemen geçer mi?', sec: [['Evet, geçer', 'Benek “Tamam.” dedi ama üzgündü. Affetmiş miydi?'], ['Hayır, zaman ister', 'Beklerken üzüntüye ne iyi gelir?'], ['Affetmek için unutmak gerekir', 'Hem hatırlayıp hem affedebilir miyiz?']],
+    y: 'Ya Kelebek bunu bilerek yapsaydı? Ya da her gün aynı şeyi yapıp her gün özür dileseydi? Düşüncen aynı kalır mıydı?', a: 'Özür dilemek için yalnızca söz yeter mi?', e: '“Hemen barışın.” demeden önce ikisinin de hissini sorun. Sizin zor affettiğiniz küçük bir anıyı anlatabilirsiniz.' },
+  { id: 'cesur', ad: 'Karanlık ağaç kovuğu', k: 'cesaret', h: 'Karınca’nın topu karanlık bir kovuğa yuvarlandı. Benek karanlıktan korkuyordu. Dizleri titreye titreye içeri girdi ve topu getirdi. Karınca, “Sen hiç korkmuyorsun!” dedi. Benek, “Çok korktum.” dedi.',
+    s: 'Korkan biri cesur olabilir mi?', sec: [['Evet, olabilir', 'Hiç korkmasaydı yine de cesur der miydin?'], ['Hayır, cesurlar korkmaz', 'O zaman Benek’in yaptığına ne ad verirsin?'], ['Bilmem, düşünmeliyim', 'Sen korkup da yaptığın bir şeyi hatırlıyor musun?']],
+    y: 'Benek girmeyip bir büyükten yardım isteseydi? Yardım istemek de cesaret ister mi?', a: 'Seni korkutan ama yine de yaptığın bir şey var mı?', e: 'Korkusunu küçültmeyin. Tehlikeli bir şeyde bir büyüğe haber vermenin de cesaret olduğunu konuşun.' },
+  { id: 'vefa', ad: 'Eski köprü', k: 'vefa', h: 'Derenin üstünde eski, küçük bir köprü vardı. Karıncaları yıllarca karşıya geçirmişti. Bir gün yanına yepyeni, parlak bir köprü yapıldı. Artık kimse eskisine uğramıyordu. Benek onun tozunu sildi.',
+    s: 'Artık kullanmadığımız bir şeye teşekkür borcumuz olur mu?', sec: [['Evet, olur', 'Köprü bunu duyamaz. Öyleyse teşekkür kime iyi gelir?'], ['Hayır, o yalnızca bir köprü', 'Köprü yerine sana yardım eden bir insan olsaydı?'], ['Emin değilim', 'Eskidi diye atamadığın bir şeyin var mı?']],
+    y: 'Eski bir arkadaşın var, bir de yeni arkadaşın oldu. İkisine birden yer bulunur mu?', a: 'Uzun zamandır aramadığımız ama teşekkür etmek istediğimiz kim var?', e: 'Birlikte bir büyüğünüzü ya da eski bir dostu arayın. Kimi, neden arayacağınıza o karar versin.' },
+  { id: 'adil', ad: 'Eşit mi, adil mi?', k: 'adalet', h: 'Üç arkadaş duvarın arkasındaki gösteriyi izlemek istedi. Zürafa uzundu, zaten görüyordu. Benek’in boyu yetmiyordu. Üç basamak vardı. Karınca, “Herkese birer tane verelim, eşit olsun!” dedi.',
+    s: 'Sen basamakları nasıl dağıtırdın?', sec: [['Herkese birer tane', 'Zürafa basamağı kullanmazsa ne olur?'], ['Boyu kısa olana daha çok', 'Zürafa “Bana neden vermediniz?” derse ona ne söylersin?'], ['Kendi aralarında konuşsunlar', 'Konuşurken herkesin sözü eşit sayılmalı mı?']],
+    y: 'Basamaklar yerine üç dilim pasta olsaydı da aynı şekilde dağıtır mıydın? Neden?', a: 'Evde herkese aynı iş mi düşmeli, yapabileceği iş mi?', e: '“Haksızlık bu!” dediği bir anda “Sence adil olanı nasıl olurdu?” diye sorun.' },
+  { id: 'sabir', ad: 'Aceleci tomurcuk', k: 'sabır', h: 'Benek bir gül tomurcuğu buldu. Açılmasını çok istiyordu. Bir gün bekledi, iki gün bekledi. “Yapraklarını ben mi açsam?” diye düşündü. Karınca, “Dur!” dedi.',
+    s: 'Beklemek hiçbir şey yapmamak mıdır?', sec: [['Evet, boş durmaktır', 'Tomurcuk beklerken içinde neler oluyor olabilir?'], ['Hayır, bir şey yapmaktır', 'Beklerken Benek gül için ne yapabilir?'], ['Neyi beklediğine bağlı', 'Beklemesi güzel olan bir şey söyler misin?']],
+    y: 'Ya tomurcuk susuz kaldığı için açılmıyorsa? Sabretmek mi gerekir, harekete geçmek mi?', a: 'Beklemeye değen bir şey söyleyelim.', e: 'Fasulye ya da çiçek ekip birlikte bekleyin. Beklerken neler yaptığınızı konuşun.' },
+  { id: 'mutlu', ad: 'Dilek balonu', k: 'mutluluk', h: 'Benek bir balon buldu. Balon her dileği yerine getiriyordu. Pasta istedi, geldi. Oyuncak istedi, geldi. Akşam odası dopdoluydu, ama Benek pencereden oynayan arkadaşlarına bakıyordu.',
+    s: 'İstediği her şeye sahip olan biri hep mutlu olur mu?', sec: [['Evet, olur', 'O zaman Benek neden pencereden bakıyordu?'], ['Hayır, olmaz', 'Peki mutlu olmak için ne gerekir?'], ['Bazen olur, bazen olmaz', 'Seni kısa süre mutlu eden bir şeyle uzun süre mutlu eden bir şey söyler misin?']],
+    y: 'Balonda tek dilek kaldı. Benek onu kendisi için değil, bir arkadaşı için kullandı. Sence hangi dilek onu daha mutlu etti?', a: 'Bugün seni mutlu eden ama parayla alınmayan şey neydi?', e: 'Her akşam herkes günün bir güzel anını söylesin. Sizinki de küçük bir şey olsun.' },
+  { id: 'arkadas', ad: 'Yeni gelen', k: 'arkadaşlık', h: 'Bahçeye yeni bir tırtıl geldi. Benek’le hiç konuşmadı, ama her gün yanına oturdu. Birlikte sessizce güneşi izlediler. Bir gün tırtıl gelmedi. Benek onu özlediğini fark etti.',
+    s: 'Hiç konuşmadan arkadaş olunabilir mi?', sec: [['Evet, olunur', 'O zaman arkadaş olmak için en az ne gerekir?'], ['Hayır, konuşmak gerekir', 'Benek onu özledi. Arkadaşın olmayan birini özler misin?'], ['Başka bir şey gerekir', 'Nedir o? Bir tane bul.']],
+    y: 'Tırtıl geri geldi, ama artık bir kelebekti! Görünüşü bambaşka. Hâlâ aynı arkadaş mı?', a: 'Bir arkadaşı iyi arkadaş yapan şey nedir?', e: 'Okuldaki arkadaşlarını saydırmak yerine “Yanında kendini rahat hissettiğin kim?” diye sorun.' },
+  { id: 'gorunus', ad: 'Buruşuk hediye', k: 'dış görünüş', h: 'Benek’e iki hediye geldi. Biri ışıl ışıl bir kutudaydı, içi boştu. Diğeri buruşuk bir kâğıda sarılıydı. İçinde Karınca’nın üç gün uğraşıp yaptığı küçük bir kayık vardı.',
+    s: 'Bir şeyin değerli olduğunu nasıl anlarız?', sec: [['Güzel görünmesinden', 'Işıl ışıl kutunun içi boştu. Şimdi ne dersin?'], ['Emek verilmesinden', 'Emek verilen ama beğenmediğin bir şey de değerli mi?'], ['Bize ne hissettirdiğinden', 'Başkası için değersiz bir şey senin için değerli olabilir mi?']],
+    y: 'Benek yeni birini gördü; kıyafeti eski ve yamalıydı. Onu tanımak için neye bakmalı?', a: 'Evimizde ucuz ama çok değerli olan şey hangisi?', e: 'Bir eşyayı seçip hikâyesini anlatın: Kim yaptı, kim verdi, neden saklıyoruz?' },
+  { id: 'dogru', ad: 'Mor kazak', k: 'dürüstlük', h: 'Karınca, Benek’e mor bir kazak ördü. Kazak hem büyüktü hem de kaşındırıyordu. Karınca heyecanla sordu: “Beğendin mi?” Benek bir an durdu.',
+    s: 'Benek ne demeli?', sec: [['“Çok beğendim!” demeli', 'Karınca bir tane daha örerse ne olur?'], ['“Beğenmedim.” demeli', 'Bunu Karınca’yı kırmadan söylemenin bir yolu var mı?'], ['Başka bir şey söylemeli', 'Hem doğru hem nazik bir cümle kurar mısın?']],
+    y: 'Ya Karınca kazağı gösteriye giyip çıkacak olsaydı ve sana fikrini sorsaydı? Yine aynı cevabı verir miydin?', a: 'Doğruyu söylemek her zaman kolay mı?', e: '“Emeğine sevindim, bana biraz büyük geldi.” gibi hem doğru hem nazik cümleleri oyunla deneyin.' },
+  { id: 'kural', ad: 'Kuralsız oyun', k: 'kurallar', h: 'Arkadaşlar saklambaç oynuyordu. Arı, “Bugün hiç kural olmasın!” dedi. Kimi saymadan aradı, kimi eve gitti, kimi hiç saklanmadı. Biraz sonra herkes birbirine “Oyun bitti mi?” diye sordu.',
+    s: 'Kural olmasa daha özgür olur muyuz?', sec: [['Evet, istediğimizi yaparız', 'Peki istedikleri oyunu oynayabildiler mi?'], ['Hayır, oyun bozulur', 'Kötü bir kural da olabilir mi?'], ['Bazı kurallar gerekir', 'Hangi kuralı asla kaldırmazdın?']],
+    y: 'Ya kuralları hep aynı kişi koysaydı? O zaman oyun nasıl olurdu?', a: 'Evimizde değiştirmek istediğin bir kural var mı? Neden?', e: 'Küçük bir ev kuralını birlikte yeniden yazın. Nedenini o anlatsın. Güvenlik kurallarının neden değişmediğini de konuşun.' },
+  { id: 'buyumek', ad: 'Eski ayakkabı', k: 'değişmek', h: 'Benek dolapta minicik bir ayakkabı buldu. Annesi, “Bu senindi.” dedi. Benek ayağını soktu, olmadı. Bebeklik resmine baktı. “Bu ben miyim? Hiç benzemiyoruz!” dedi.',
+    s: 'Resimdeki bebek ile şimdiki Benek aynı kişi mi?', sec: [['Evet, aynı', 'Boyu, sesi, sevdikleri değişti. Aynı kalan ne?'], ['Hayır, artık başka biri', 'O zaman annesi neden ikisine de “yavrum” diyor?'], ['Hem aynı hem farklı', 'Bir şey nasıl hem aynı hem farklı olur? Örnek bulur musun?']],
+    y: 'Bir ağaç her yıl yeni yapraklar açar, eskileri düşer. O hâlâ aynı ağaç mı?', a: 'Büyüyünce hiç değişmesin istediğin şey ne?', e: 'Bebeklik fotoğrafına birlikte bakın. “Ne değişti, ne aynı kaldı?” diye iki liste yapın.' },
+  { id: 'soru', ad: 'Soru sandığı', k: 'soru sormak', h: 'Benek bir sandık buldu. Sandık yalnızca güzel bir soru duyunca açılıyordu. “Saat kaç?” dedi, açılmadı. “Adın ne?” dedi, açılmadı. Biraz düşündü ve bir soru daha sordu. Sandık çıt diye açıldı!',
+    s: 'Sandık en çok nasıl soruları sever?', sec: [['Cevabını kimsenin bilmediği soruları', 'Cevabı bilinen bir soru da güzel olabilir mi?'], ['Uzun uzun düşündüren soruları', 'Seni en çok düşündüren soru hangisiydi?'], ['Karşıdakini gülümseten soruları', 'Kolay sorular mı gülümsetir, zor sorular mı?']],
+    y: 'Sandığın içinden bir kâğıt çıktı: “Şimdi sen sor!” Sandığı açan soru sence neydi?', a: 'Bugün en çok merak ettiğin şey neydi?', e: 'Sorduğu bir soruya bu kez hemen cevap vermeyin. “Güzel soru, sence?” deyin ve bekleyin.' }
+];
+const DS_SON = ['Aynı düşünüyorum', 'Biraz değişti', 'Hâlâ düşünüyorum'], DS_TOHUM = [['Neden...', 'Neden bazı şeyler herkese aynı gelmez?'], ['Ya ... olsaydı?', 'Ya hayvanlar konuşabilseydi?'], ['Her zaman ... mı?', 'Büyükler her zaman haklı mı?']];
+const dsBul = id => DUSUN.find(d => d.id === id);
+/* Sıradaki hikâye hiç okunmamışsa odur; hepsi bittiyse en eskisi yeniden gelir */
+const dsSira = () => { const son = d => veri.dusun.findLast(x => x.id === d.id)?.zaman || 0; return DUSUN.slice().sort((a, b) => son(a) - son(b))[0]; };
+/* Son hikâyeden bu yana 7 gün geçtiyse 0, yoksa kalan gün */
+const dsKalan = () => { const s = veri.dusun.at(-1); return s ? Math.max(0, 7 - (bugun() - gunNo(s.zaman))) : 0; };
+const dsKart = () => { const n = dsKalan(), d = dsSira(); return n ? `<p class="esit">Benek yeni düşünme hikâyesini ${n} gün sonra getirecek.</p>`
+  : `<section class="kart durak ds-k"><div><h2>Benek’le düşünme saati</h2><p>Bu haftanın hikâyesi: ${d.ad}. Doğru ya da yanlış yok, düşünmek var!</p><button class="ikincil" data-is="dusun">Hikâyeyi dinle</button></div>${benek('mini')}</section>`; };
+const dsSoz = () => { const e = ekran, d = dsBul(e.id); return [`${d.ad}. ${d.h}`, d.s, `${d.sec[e.sec]?.[1]} Neden böyle düşündüğünü yüksek sesle anlat.`, d.y, `Şimdi soru sorma sırası sende! ${DS_TOHUM[e.toh][1]} Sen de aklına gelen bir soruyu yüksek sesle söyle.`, `Ne güzel düşündük! Bu akşam ailene sor: ${d.a}`][e.i]; };
+const dsGit = e => { git({ ad: 'dusun', toh: 0, ...e }); if (trSes && veri.ses !== false) soyle(dsSoz()); };
+EKRAN.dusun = () => {
+  const e = ekran, d = dsBul(e.id), ileri = t => `<nav class="dugmeler"><button class="ana" data-is="dsIleri">${t}</button></nav>`, sec = (l, is) => `<div class="secenek">${l.map((x, i) => `<button data-is="${is}" data-i="${i}">${x}</button>`).join('')}</div>`;
+  const [b, g] = [
+    () => [d.ad, `<p>${d.h}</p>${ileri('Üzerine düşünelim')}`],
+    () => ['Sen ne dersin?', `<p class="soru-o">${d.s}</p><p>Burada yanlış cevap yok. İçinden geçeni seç.</p>${sec(d.sec.map(x => x[0]), 'dsSec')}`],
+    () => ['Hmm, ilginç!', `<p>“${d.sec[e.sec][0]}” dedin.</p><p class="soru-o">${d.sec[e.sec][1]}</p><p>Neden böyle düşündüğünü yanındakine ya da bana yüksek sesle anlat. Acelemiz yok.</p>${ileri('Anlattım')}`],
+    () => ['Bir de şöyle bakalım', `<p>${d.y}</p><p class="soru-o">Şimdi ne düşünüyorsun?</p>${sec(DS_SON, 'dsSon')}`],
+    () => ['Soru sorma sırası sende', `<p>Düşünürler en çok soru sormayı sever. Bir başlangıç seç, gerisini sen tamamla ve yüksek sesle sor.</p><div class="secim">${DS_TOHUM.map((x, i) => `<button data-is="dsToh" data-i="${i}" aria-pressed="${i === e.toh}">${x[0]}</button>`).join('')}</div><p>Benek’in sorusu: “${DS_TOHUM[e.toh][1]}”</p>${ileri('Sorumu sordum')}`],
+    () => ['Ne güzel düşündük!', `<p>${['Düşünceni korudun. Nedenini anlatabilmen çok değerli.', 'Yeni bir şey duyunca düşünceni değiştirdin. Bu da büyük bir beceri!', 'Hâlâ düşünüyorsun. Bazı sorular uzun uzun düşünülmeyi hak eder.'][e.son]}</p><p class="soru-o">Bu akşam ailene sor: ${d.a}</p><nav class="dugmeler"><button class="ana" data-is="ana">Bahçeye dön</button></nav>`]
+  ][e.i]();
+  return ust('Benek’le düşünme saati', geriD) + `<section class="kart ders"><div class="anlat">${benek('mini')}<div><h2>${b}</h2>${trSes ? '<button class="ikincil kucuk" data-is="dsOku">Sesli oku</button>' : ''}</div></div>${g}</section>`;
+};
+Object.assign(IS, {
+  dusun: () => dsGit({ id: dsSira().id, i: 0 }), dsOku: () => soyle(dsSoz()),
+  dsIleri: () => dsGit({ ...ekran, i: ekran.i + 1 }), dsSec: x => dsGit({ ...ekran, i: 2, sec: +x.i }), dsToh: x => { ekran.toh = +x.i; ciz_(); document.querySelector(`[data-is=dsToh][data-i="${x.i}"]`)?.focus(); },
+  dsSon: x => { veri.dusun = [...veri.dusun, { id: ekran.id, zaman: Date.now(), sec: ekran.sec, son: +x.i }].slice(-120); kaydet(); dsGit({ ...ekran, i: 4, son: +x.i }); }
+});
+/* Ebeveyn alanı: son hikâye, çocuğun seçimi ve konuşmayı sürdürmek için ipucu */
+const dsEbeveyn = () => { const l = veri.dusun.slice(-8).reverse().filter(x => dsBul(x.id)), yaz1 = x => { const d = dsBul(x.id); return `<p>${d.s}<br>İlk düşüncesi: <b>${d.sec[x.sec][0]}</b><br>Hikâye değişince: <b>${DS_SON[x.son]}</b></p><p>Konuşmayı sürdürmek için: ${d.e}</p>`; };
+  return `<section class="kart"><h2>Düşünme saati</h2><p>Haftada bir gelir, puanı ve doğru cevabı yoktur. Seçimleri bir ölçü değil, sohbet başlangıcıdır.</p>${l.length ? `<h3>${dsBul(l[0].id).ad}<small>, ${tarih(l[0].zaman)}</small></h3>${yaz1(l[0])}${l.slice(1).map(x => `<details><summary>${dsBul(x.id).ad}<small>${tarih(x.zaman)}</small></summary>${yaz1(x)}</details>`).join('')}` : '<p>İlk hikâye ana ekranda bekliyor. Yanında olursanız daha güzel olur, dinleyip “Neden?” diye sormanız yeter.</p>'}</section>`; };
+const dusunYedek = l => (Array.isArray(l) ? l : []).filter(x => dsBul(x?.id) && [0, 1, 2].includes(x.sec) && [0, 1, 2].includes(x.son)).map(x => ({ id: x.id, zaman: Number(x.zaman) || 0, sec: x.sec, son: x.son })).slice(-120);
+
 /* ---------- Aile hesabı ve eşitleme ----------
    Yalnızca web sürümünde ve BULUT ayarı varsa çalışır. Kayıt önce cihaza yazılır, buluta sonra gider; internet yoksa uygulama aynen sürer.
    Çocuğun adı, anne baba şifresi, takıldığı sorular, ses ve sekme seçimi cihazda kalır, buluta gitmez.
@@ -1623,7 +1716,7 @@ function birlestir(yer, uzak) {
   return {
     ...yeni, ad: yer.ad, pin: yer.pin, sekme: yer.sekme, ses: yer.ses,
     gecti: { ...eski.gecti, ...yeni.gecti }, acik: { ...eski.acik, ...yeni.acik },
-    tekrar: yer.tekrar, gecmis: bir(yeni.gecmis, eski.gecmis), antrenman: bir(yeni.antrenman, eski.antrenman, x => [x.zaman, x.konu, x.bec].join('|')),
+    dusun: bir(yeni.dusun, eski.dusun, x => x.zaman), tekrar: yer.tekrar, gecmis: bir(yeni.gecmis, eski.gecmis), antrenman: bir(yeni.antrenman, eski.antrenman, x => [x.zaman, x.konu, x.bec].join('|')),
     ing: { kel: { ...eski.ing.kel, ...yeni.ing.kel }, konus, tekrar: bir(yeni.ing.tekrar, eski.ing.tekrar).slice(-60) },
     ogr: { bec: { ...eski.ogr.bec, ...yeni.ogr.bec }, ders, dersler, kuruldu: yer.ogr.kuruldu || uzak.ogr.kuruldu }
   };
